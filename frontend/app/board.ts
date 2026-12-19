@@ -1,4 +1,17 @@
-import { provide, inject, ref, reactive, onUnmounted, computed, type InjectionKey } from 'vue'
+import {
+  provide,
+  inject,
+  ref,
+  shallowRef,
+  reactive,
+  onMounted,
+  onUnmounted,
+  computed,
+  type InjectionKey,
+} from 'vue'
+import { readLayouts, type Layout } from '@/features/topology/model/layouts'
+import { adapters } from '@/features/topology/model/adapters'
+import { connections, routes } from '@/features/topology/model/fabric'
 import { useRoute, useRouter } from 'vue-router'
 import { useDashboard } from '@/features/dashboard/composables/useDashboard'
 import { useSelection } from '@/features/reservations/composables/useSelection'
@@ -11,6 +24,41 @@ const boardKey: InjectionKey<ReturnType<typeof setupBoard>> = Symbol('board')
 
 function setupBoard() {
   const dashboard = useDashboard()
+  const layouts = shallowRef<Layout[]>([])
+  const controller = new AbortController()
+  onMounted(async () => {
+    layouts.value = await readLayouts(controller.signal)
+  })
+  onUnmounted(() => controller.abort())
+  const cards = computed(
+    () => new Map(dashboard.all.value.map((m) => [m.host.id, adapters(m, layouts.value)])),
+  )
+  const units = computed(
+    () => new Map(dashboard.all.value.flatMap((m) => m.items.map((u) => [u.id, u] as const))),
+  )
+  const jacks = computed(
+    () =>
+      new Map(
+        [...cards.value.values()].flatMap((group) =>
+          group.flatMap((card) => card.jacks.map((j) => [j.key, j] as const)),
+        ),
+      ),
+  )
+  const byUnit = computed(
+    () =>
+      new Map(
+        [...cards.value.values()].flatMap((group) =>
+          group.flatMap((card) => card.ports.map((p) => [p.id, card] as const)),
+        ),
+      ),
+  )
+  const paths = computed(() =>
+    routes(
+      dashboard.all.value,
+      connections(dashboard.all.value, dashboard.state.value?.links ?? []),
+      cards.value,
+    ),
+  )
   const selection = useSelection()
   const panel = ref<Panel | null>(null)
   const toast = ref('')
@@ -57,6 +105,12 @@ function setupBoard() {
   return reactive({
     ...dashboard,
     ...selection,
+    layouts,
+    cards,
+    units,
+    jacks,
+    byUnit,
+    paths,
     inOverview,
     lastView,
     panel,

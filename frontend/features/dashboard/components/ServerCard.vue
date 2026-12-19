@@ -1,62 +1,58 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CircuitBoard, Network, TriangleAlert } from 'lucide-vue-next'
+import { Gpu, EthernetPort, Network, Combine, TriangleAlert } from 'lucide-vue-next'
 import { useBoard } from '@/app/board'
 import type { Machine } from '@/shared/resources'
 import HostHeading from '@/shared/components/HostHeading.vue'
 import OtherResources from '@/shared/components/OtherResources.vue'
 import ResourceUnit from '@/shared/components/ResourceUnit.vue'
 import GaugeStrip from './GaugeStrip.vue'
+
 const props = defineProps<{ machine: Machine }>()
 const b = useBoard()
 const host = computed(() => props.machine.host)
 const gpus = computed(() => props.machine.items.filter((r) => r.group === 'gpu'))
-const ports = computed(() => props.machine.items.filter((r) => r.hardware && r.group !== 'gpu'))
-const shown = computed(() => ports.value.filter((r) => !r.faultReason || r.reservations.length))
-const inactive = computed(() => ports.value.filter((r) => r.faultReason && !r.reservations.length))
-const type = computed(() =>
-  [...new Set(ports.value.map((p) => (p.group === 'URMA' ? 'UB' : p.group)))].join(' / '),
-)
+const sections = computed(() => {
+  const ports = props.machine.items.filter((r) => r.hardware && 'state' in r.hardware)
+  const groups = [
+    { key: 'URMA', name: 'UB', icon: Network },
+    { key: 'RDMA', name: 'RDMA', icon: EthernetPort },
+    { key: 'NIC', name: 'LAN', icon: EthernetPort },
+    { key: 'bond', name: '聚合', icon: Combine },
+  ]
+  return groups.flatMap((group) => {
+    const units = ports.filter((r) => (b.byUnit.has(r.id) ? r.group : 'bond') === group.key)
+    if (!units.length) return []
+    const cards = new Set(units.map((unit) => b.byUnit.get(unit.id)))
+    const models = [...cards].some((card) => card?.label.startsWith('CX-7')) ? 'CX-7' : ''
+    return [{ ...group, units, models }]
+  })
+})
 </script>
 <template>
   <article class="nb-server-card" :data-online="host.online" @click.self="b.detail(host.id)">
     <HostHeading :machine="machine" />
     <template v-if="host.metrics">
       <GaugeStrip :node="host" />
-      <div class="equipment" v-if="!b.filtered || gpus.length || ports.length">
-        <section v-if="!b.filtered || gpus.length" :class="{ many: gpus.length > 1 }">
-          <h3 class="nb-device-section__label">
-            <span><CircuitBoard :size="16" />GPU</span><small>{{ gpus.length }} 张</small>
-          </h3>
-          <p v-if="host.metrics.alerts.length" class="gpu-alert">
-            <TriangleAlert :size="14" />{{ host.metrics.alerts.join('、') }} 采样不可用
-          </p>
-          <div v-if="gpus.length" class="nb-device-grid">
+      <div class="equipment" v-if="gpus.length || sections.length || host.metrics.alerts.length">
+        <section v-if="gpus.length || host.metrics.alerts.length" class="device-lane" data-family="gpu">
+          <h3><Gpu :size="17" /><b>GPU</b></h3>
+          <div class="lane-grid">
             <ResourceUnit v-for="r in gpus" :key="r.id" :r="r" />
-          </div>
-          <div class="no-gpu" v-else-if="!host.metrics.alerts.length">
-            <CircuitBoard :size="23" />暂无 GPU 上报
+            <p v-if="host.metrics.alerts.length" class="gpu-alert">
+              <TriangleAlert :size="14" />{{ host.metrics.alerts.join('、') }} 采样不可用
+            </p>
           </div>
         </section>
-        <section v-if="ports.length" :class="{ many: shown.length > 1 }">
-          <h3 class="nb-device-section__label">
-            <span><Network :size="16" />{{ type }} 网口</span
-            ><small>{{
-              host.online
-                ? ports.filter((r) => !r.faultReason).length + ' / ' + ports.length + ' 在线'
-                : '采集离线'
-            }}</small>
+        <section v-for="row in sections" :key="row.key" class="device-lane" :data-family="row.key">
+          <h3>
+            <component :is="row.icon" :size="16" /><b>{{ row.name }}</b
+            ><small v-if="row.models">{{ row.models }}</small>
           </h3>
-          <div v-if="shown.length" class="nb-device-grid">
-            <ResourceUnit v-for="r in shown" :key="r.id" :r="r" />
-          </div>
-          <div v-else class="inactive">
-            <ResourceUnit v-for="r in inactive" :key="r.id" :r="r" compact />
+          <div class="lane-grid">
+            <ResourceUnit v-for="r in row.units" :key="r.id" :r="r" />
           </div>
         </section>
-      </div>
-      <div v-if="shown.length && inactive.length" class="inactive">
-        <ResourceUnit v-for="r in inactive" :key="r.id" :r="r" compact />
       </div>
       <OtherResources :machine="machine" cpu />
     </template>

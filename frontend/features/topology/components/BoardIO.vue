@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Cpu } from 'lucide-vue-next'
+import { Gpu, Combine } from 'lucide-vue-next'
+import { useBoard } from '@/app/board'
+import PortGlyph from '@/shared/components/PortGlyph.vue'
+import { jackTitle, jacksOf } from '../model/adapters'
 import type { ResourceUnitData as Unit } from '@/shared/resources'
 import { pcie } from '@/shared/resources'
 import { percent, type physicalMap } from '../model/machine'
@@ -12,6 +15,15 @@ const props = defineProps<{
   focus?: string
 }>()
 const emit = defineEmits<{ highlight: [unit?: Unit] }>()
+const b = useBoard()
+const ports = computed(() =>
+  props.model.ports.map((r) => {
+    const card = b.byUnit.get(r.id)
+    const jacks = card ? jacksOf(card, r) : []
+    const label = card?.controller != null ? card.label : slotFor(r)?.label || card?.legend || '聚合'
+    return { r, label, jacks }
+  }),
+)
 const openings = computed(() => props.model.slots.filter((s) => !s.units.length))
 const slotFor = (r: Unit) =>
   r.hardware?.connector != null ? props.model.facts.slots[r.hardware.connector] : undefined
@@ -37,7 +49,7 @@ function networkRate(r: Unit) {
         @focusout="emit('highlight')"
       >
         <BoardPad :unit="r" :muted="!visible.has(r.id)" class="video-card" info>
-          <span class="gpu-title"><Cpu :size="15" />{{ gpuName(r) }}</span>
+          <span class="gpu-title"><Gpu :size="15" />{{ gpuName(r) }}</span>
           <span class="gpu-position"
             >{{ slotFor(r)?.label || r.hardware?.bus || '槽位未知' }} ·
             {{ pcie(r.hardware ?? {}) || r.label }} · N{{ r.numa ?? '?' }}</span
@@ -73,7 +85,7 @@ function networkRate(r: Unit) {
     </div>
     <div class="io-ports">
       <div
-        v-for="r in model.ports"
+        v-for="{ r, label, jacks } in ports"
         :key="r.id"
         class="part-wrap"
         :data-focus="focus === r.id"
@@ -93,8 +105,14 @@ function networkRate(r: Unit) {
               .join(' · ')
           "
         >
-          <span class="jack" aria-hidden="true"><i /></span>
-          <b>{{ slotFor(r)?.label || r.group }}</b>
+          <span v-if="jacks.length" class="pcb-jacks">
+            <span v-for="j in jacks" :key="j.key" :title="jackTitle(j)">
+              <PortGlyph :kind="j.kind" :state="j.state" />
+              <small v-if="j.pin || j.name !== r.label">{{ j.name }}</small>
+            </span>
+          </span>
+          <Combine v-else :size="17" />
+          <b>{{ label }}</b>
           <span class="port-name" :title="networkRate(r)">{{ r.spec || r.label }}</span>
           <span v-if="networkRate(r)" class="port-traffic">{{ networkRate(r) }}</span>
         </BoardPad>

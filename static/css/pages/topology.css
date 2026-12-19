@@ -1,145 +1,388 @@
 .nb-topo-canvas {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 611px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 568px), 1fr));
   align-items: start;
 }
-.nb-topo-sockets {
-  display: flex;
-  gap: 12px;
+.logic-tree {
+  --spine: 32px;
+  --lead: clamp(73px, 16cqi, 138px);
+  --chip: 84px;
+  --branch: color-mix(in srgb, var(--accent) 35%, var(--line));
 }
-.nb-topo-socket {
-  flex: 1;
-  min-width: 0;
-  background: var(--inset);
-  border-radius: 16px;
-  padding: 12px;
-}
-.nb-topo-socket.with-io {
-  flex: 1.45;
-}
-.nb-topo-socket__bar,
-.nb-topo-socket__bar span,
-.nb-topo-pcie-tag {
-  display: flex;
+.socket-row {
+  display: grid;
+  grid-template-columns: var(--chip) minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
+  gap: var(--spine);
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
 }
-.nb-topo-socket__bar {
-  width: 100%;
-  justify-content: space-between;
-  font-size: 14px;
-  font-weight: 630;
-  margin-bottom: 12px;
+.socket-row:first-child {
+  border: 0;
+  padding-top: 0;
 }
-.nb-topo-socket__bar:hover,
-.domain-label:hover,
-.endpoint:hover {
+.socket-row:last-child {
+  padding-bottom: 0;
+}
+.socket-chip {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 12px 3px;
+  font-size: 12px;
+  background: var(--pale);
+  border-radius: 15px;
+}
+.socket-chip:hover {
   color: var(--accent);
 }
-.nb-topo-socket__bar svg {
-  color: var(--cyan);
+.socket-chip svg {
+  color: var(--accent);
+  margin-bottom: 3px;
 }
-.domains {
-  display: grid;
-  gap: 12px;
+.socket-chip b {
+  font-weight: 630;
+}
+.socket-chip small {
+  font-size: 10px;
+}
+.domains,
+.domain {
+  position: relative;
 }
 .domain {
+  display: grid;
+  grid-template-columns: 153px minmax(0, 1fr);
+  align-items: center;
+  padding: 6px 0;
+}
+.socket-chip::after,
+.domains .domain::before,
+.domains .domain::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.socket-chip::after {
+  left: 100%;
+  width: calc(var(--spine) / 2);
+  top: 50%;
+  border-top: 2px solid var(--branch);
+}
+.domains .domain::before {
+  top: 50%;
+  right: 100%;
+  width: calc(var(--spine) / 2);
+  border-top: 2px solid var(--branch);
+}
+.domains .domain::after {
+  top: 0;
+  bottom: 0;
+  left: calc(var(--spine) / -2);
+  width: calc(var(--spine) / 2);
+  border-left: 2px solid var(--branch);
+}
+.domains .domain:first-child::after {
+  top: 50%;
+  border-top: 2px solid var(--branch);
+  border-top-left-radius: 11px;
+}
+.domains .domain:last-child::after {
+  bottom: calc(50% - 2px);
+  border-bottom: 2px solid var(--branch);
+  border-bottom-left-radius: 11px;
+}
+.domains .domain:is(:first-child, :last-child)::before,
+.domains .domain:only-child::after {
+  display: none;
+}
+.domains .domain:only-child::before {
+  display: block;
+}
+.socket-unknown .socket-chip {
+  background: var(--inset);
+}
+.socket-unknown .socket-chip svg {
+  color: var(--muted);
+}
+.socket-unknown :is(.socket-chip, .domain)::after,
+.socket-unknown .domain::before {
+  display: none !important;
+}
+.domain .nb-unit {
+  border-radius: 12px;
+  container-type: normal;
+}
+.domain .nb-unit[data-status='available']:not([data-selected='true']) {
+  background: var(--nb-bg-subtle);
+}
+.domain .nb-unit[data-status='available']:hover:not([data-selected='true']) {
+  background: var(--inset);
+}
+.domain .nb-unit[data-group='cpu'][data-status='available']:not([data-selected='true']) {
+  background: var(--card);
+  border-color: var(--line);
+}
+.domain .nb-unit[data-group='cpu'][data-status='available']:hover:not([data-selected='true']) {
+  border-color: var(--accent);
+}
+.domain .nb-unit[data-group='cpu'] .unit-action {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.numa-node,
+.logic-unit {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 9px;
   min-width: 0;
 }
-.nb-topo-pcie-tag {
-  font-size: 11px;
-  color: var(--muted);
-  justify-content: center;
-  overflow-wrap: anywhere;
-  text-align: center;
+.numa-node svg {
+  width: 43px;
+  color: #159ee5;
 }
-.nb-topo-devices {
-  position: relative;
+.numa-node g + g {
+  color: var(--violet);
+}
+.numa-node circle {
+  transition: stroke-dasharray 0.25s;
+}
+.numa-node > span {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(218px, 100%), 1fr));
-  gap: 16px 10px;
-  padding: 16px 6px 0;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
 }
-.nb-topo-svg-overlay {
+.numa-node > span > b {
+  font-size: 12px;
+}
+.numa-node small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.numa-node small b {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 580;
+}
+.numa-node small + small b {
+  color: var(--violet);
+}
+.domain-label {
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: 550;
+  background: var(--inset);
+}
+.domain-empty {
+  margin-left: 18px;
+  overflow-wrap: anywhere;
+}
+.logic-ports {
+  position: relative;
+  padding-left: var(--lead);
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.logic-wires {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-.nb-link-pcie {
-  stroke: var(--nb-link-pcie);
   fill: none;
-  stroke-width: 1.5;
 }
-.endpoint {
-  font-size: 11px;
-  width: 100%;
-  color: var(--muted);
-  padding: 3px 0;
+.logic-wires path {
+  stroke: var(--nb-link-pcie);
+  stroke-width: 1.6;
+  opacity: 0.6;
+  transition:
+    opacity 0.17s,
+    stroke-width 0.17s;
+}
+.logic-wires path[data-group='gpu'] {
+  stroke: #08b5b2;
+}
+.logic-wires path[data-group='URMA'] {
+  stroke: var(--nb-link-ub);
+}
+.logic-wires path[data-group='RDMA'] {
+  stroke: var(--nb-link-rdma);
+}
+.logic-wires .nb-link-affinity {
+  stroke-dasharray: 4 3;
+}
+.logic-wires .traced {
+  opacity: 1;
+  stroke-width: 2.5;
 }
 .terminal {
+  position: relative;
   min-width: 0;
 }
-.nb-topo-host .nb-unit__header {
-  flex-wrap: wrap;
+.bus-tag {
+  position: absolute;
+  right: calc(100% + var(--lead) * 0.12);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 560;
+  padding: 2px 4px;
+  border-radius: 5px;
+  background: var(--card);
 }
-.nb-topo-host .nb-unit__title {
+.bus-tag:hover {
+  color: var(--accent);
+}
+.logic-unit > .lucide-gpu {
+  color: #06aaa6;
+}
+.logic-unit .port-glyph {
+  width: 24px;
+}
+.logic-unit .socket-group {
+  margin-left: auto;
+  gap: 3px;
+  justify-content: flex-end;
+}
+.logic-unit .socket-value {
+  flex: 0 0 auto;
+}
+.logic-unit .socket-value small {
+  font-size: 9px;
+}
+.logic-spec {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.logic-spec b,
+.logic-spec small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.logic-spec b {
+  font-size: 12px;
+  font-weight: 605;
+}
+.logic-spec small {
+  font-size: 11px;
+}
+.gpu-value {
+  color: #00a6a1;
+  margin-left: auto;
+}
+.unplaced > span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--muted);
   font-size: 12px;
 }
-.nb-topo-host .nb-unit__metrics {
-  gap: 2px;
+.detached {
+  display: block;
 }
-.nb-topo-host .nb-unit:not(.small-unit) .unit-action {
-  gap: 5px;
+.detached .logic-ports {
+  padding-left: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
 }
-.domain-label {
-  font-weight: 600;
-  padding: 8px;
-  border-radius: 10px;
-  background: var(--card);
-}
-.fabrics {
-  display: grid;
-  gap: 10px;
-}
-.nb-topo-fabric-bar {
-  padding: 12px 16px;
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  gap: 12px;
-  align-items: center;
-  background: var(--card);
-  border-radius: 18px;
-}
-.nb-topo-fabric-bar span {
-  position: relative;
-  text-align: center;
-}
-.nb-topo-fabric-bar b {
-  position: relative;
-  background: var(--card);
-  padding: 0 10px;
-}
-.nb-topo-fabric-bar[data-active='false'] line {
-  stroke: var(--soft);
-}
-.nb-topo-fabric-bar button {
-  font-weight: 550;
-  overflow-wrap: anywhere;
-}
-@container (max-width:530px) {
-  .nb-topo-sockets {
-    flex-direction: column;
+@container host (max-width:575px) {
+  .logic-tree {
+    --chip: 72px;
+    --spine: 24px;
+    --lead: 61px;
   }
-  .nb-topo-socket {
-    padding: 10px;
+  .domain:not(.detached) {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+  .numa-node {
+    gap: 5px;
+  }
+  .numa-node svg {
+    width: 33px;
+  }
+  .logic-unit .socket-value .port-glyph {
+    width: 19px;
+  }
+  .bus-tag {
+    right: calc(100% + 4px);
   }
 }
-@media (max-width: 600px) {
-  .nb-topo-fabric-bar {
-    gap: 6px;
-    font-size: 11px;
-    padding: 9px;
+@container host (max-width:487px) {
+  .socket-row {
+    display: block;
+    padding: 10px 0;
+  }
+  .socket-chip,
+  .unplaced > span {
+    display: flex;
+    justify-content: start;
+    padding: 5px 7px;
+    gap: 7px;
+    border-radius: 9px;
+  }
+  .socket-chip svg {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+  .socket-chip::after,
+  .domains .domain::before,
+  .domains .domain::after {
+    display: none !important;
+  }
+  .domain:not(.detached) {
+    grid-template-columns: 106px minmax(0, 1fr);
+  }
+  .numa-node svg {
+    display: none;
+  }
+  .numa-node small {
+    font-size: 10px;
+  }
+  .logic-unit {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .logic-unit .socket-group {
+    margin: 0;
+  }
+  .logic-unit .logic-spec {
+    flex: 1 1 55px;
+  }
+  .logic-ports {
+    --lead: 45px;
+  }
+  .bus-tag {
+    font-size: 9px;
+    padding: 0 1px;
+    right: calc(100% + 3px);
+  }
+  .domain .nb-unit[data-group='cpu'] .unit-action {
+    padding-left: 6px;
+  }
+}
+@container host (max-width:330px) {
+  .logic-ports {
+    --lead: 31px;
+  }
+  .domain:not(.detached) {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+  .nb-unit .numa-node small {
+    flex-wrap: wrap;
+  }
+  .logic-unit .socket-group {
+    gap: 2px;
+  }
+  .logic-unit .socket-value .port-glyph {
+    width: 17px;
+  }
+  .bus-tag {
+    font-size: 9px;
   }
 }

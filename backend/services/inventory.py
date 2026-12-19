@@ -68,6 +68,7 @@ def read_config(path: Path) -> dict:
         ):
             raise ValueError("Provide a cluster name")
         ids.add(key)
+    pins = set()
     for link in config.get("links", []):
         if link.get("kind") not in {"RDMA", "UB", "NVLink"}:
             raise ValueError("Unsupported interconnect type")
@@ -75,6 +76,19 @@ def read_config(path: Path) -> dict:
             host, _, resource = link[endpoint].partition(":")
             if host not in ids or not resource or link["from"] == link["to"]:
                 raise ValueError("Specify two different node:resource endpoints")
+            if "fromPort" in link or "toPort" in link:
+                index = link.get(endpoint + "Port")
+                if (
+                    link["kind"] != "UB"
+                    or not resource.startswith("URMA-")
+                    or type(index) is not int
+                    or index < 0
+                ):
+                    raise ValueError("Specify both physical UB port indices")
+                pin = (link[endpoint], index)
+                if pin in pins:
+                    raise ValueError("Physical UB port already connected")
+                pins.add(pin)
     if not ids or not isinstance(interval, int) or not 5 <= interval <= 300:
         raise ValueError("Set an interval between 5 and 300 seconds and at least one node")
     return config
@@ -319,7 +333,8 @@ class Inventory:
     def connections(self, nodes: list[dict]) -> list[dict]:
         """Augment known connections only for fresh, unique and reciprocal LLDP matches."""
         links = [
-            {k: link[k] for k in ("kind", "from", "to")} for link in self.config.get("links", [])
+            {k: link[k] for k in ("kind", "from", "to", "fromPort", "toPort") if k in link}
+            for link in self.config.get("links", [])
         ]
         manual = {endpoint for link in links for endpoint in (link["from"], link["to"])}
         by_mac: dict[str, list[tuple[str, str, str]]] = {}

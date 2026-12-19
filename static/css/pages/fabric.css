@@ -1,0 +1,360 @@
+.wire-filter,
+.panel-heading,
+.panel-heading h3,
+.patch-detail b,
+.patch-tip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.wire-filter {
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.wire-filter button {
+  padding: 7px 12px;
+  border-radius: 18px;
+  white-space: nowrap;
+}
+.wire-filter button:hover {
+  background: var(--card);
+}
+.wire-filter button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 0 1px 5px #14213812;
+}
+.wire-filter i {
+  background: var(--wire);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.patch-panel {
+  container: patch / inline-size;
+  min-width: 0;
+}
+.panel-heading {
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.panel-heading h3 svg {
+  color: var(--accent);
+}
+.panel-heading .scene-key {
+  margin-left: auto;
+  display: flex;
+}
+.panel-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(204px, 21%, 284px);
+  gap: 22px;
+  align-items: start;
+}
+.patch-scroll {
+  overflow: auto;
+  max-height: min(70dvh, 680px);
+  padding: 0;
+  scrollbar-width: thin;
+}
+.patch-map {
+  position: relative;
+  isolation: isolate;
+}
+.patch-host {
+  position: absolute;
+  width: 100%;
+  height: 74px;
+}
+.host-anchor {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+  height: 100%;
+  justify-content: center;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  gap: 2px 8px;
+  align-content: center;
+  padding-right: 10px;
+}
+.scroll-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.host-anchor svg {
+  color: var(--soft);
+  grid-row: span 2;
+}
+.host-anchor b,
+.patch-bank span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.host-anchor b {
+  font-size: 14px;
+  font-weight: 620;
+}
+.host-anchor small {
+  font-size: 11px;
+}
+.host-anchor:hover,
+.host-anchor:hover svg {
+  color: var(--accent);
+}
+.patch-bank {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 14px;
+  padding: 5px 7px 0;
+  display: grid;
+  grid-template-rows: 19px 46px;
+  text-align: center;
+  background: var(--nb-bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.patch-bank > span {
+  font-size: 12px;
+  font-weight: 610;
+  display: block;
+}
+.patch-bank > div {
+  display: flex;
+  min-width: 0;
+}
+.patch-bank button {
+  flex: 1;
+  flex-basis: 0;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 9px;
+  font-size: 11px;
+  color: var(--muted);
+  transition:
+    opacity 0.17s,
+    background 0.17s;
+}
+.patch-bank button span {
+  max-width: 100%;
+  padding: 0 2px;
+}
+.patch-bank .port-glyph {
+  width: 29px;
+}
+.patch-bank button.traced {
+  color: var(--accent);
+  background: var(--pale);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 38%, transparent);
+}
+.patch-bank button.muted {
+  opacity: 0.6;
+}
+.patch-lines {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  pointer-events: none;
+  overflow: visible;
+}
+.patch-lines g {
+  transition: opacity 0.17s;
+}
+.patch-lines g.muted {
+  opacity: 0.19;
+}
+.patch-lines path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.patch-lines .hit-line {
+  stroke: transparent;
+  stroke-width: 7;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.patch-lines .wire-outline {
+  stroke: var(--card);
+  stroke-width: 4;
+}
+.patch-lines .wire {
+  stroke: currentColor;
+  stroke-width: 2.1;
+}
+.patch-lines circle {
+  fill: var(--card);
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+.patch-lines [data-scope='bridge'] circle {
+  fill: currentColor;
+}
+.patch-lines [data-scope='segment'] .wire,
+.patch-lines .faulty .wire {
+  stroke-dasharray: 5 5;
+}
+.patch-lines .traced .wire {
+  stroke-width: 3;
+}
+.patch-lines .glint {
+  stroke: #ffffffd9;
+  stroke-width: 1.6;
+  stroke-dasharray: 8 95;
+  animation: trace-fiber 1.85s linear infinite;
+}
+@keyframes trace-fiber {
+  to {
+    stroke-dashoffset: -103;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .patch-lines .glint {
+    display: none;
+  }
+}
+.patch-detail {
+  min-width: 0;
+  min-height: 210px;
+  overflow-wrap: anywhere;
+  border-radius: 15px;
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  padding: 18px;
+  background: var(--nb-bg-subtle);
+  font-size: 13px;
+  max-height: min(70dvh, 680px);
+  overflow: auto;
+}
+.patch-detail b {
+  font-size: 14px;
+}
+.patch-detail b svg {
+  color: var(--accent);
+}
+.patch-device,
+.patch-detail .link {
+  justify-content: space-between;
+  text-align: left;
+  line-height: 1.5;
+  width: 100%;
+}
+.patch-device {
+  font-weight: 580;
+  color: var(--accent);
+}
+.patch-target {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: grid;
+  gap: 4px;
+}
+.port-total {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px;
+}
+.port-total > span:first-child {
+  font-weight: 560;
+}
+.port-total > i {
+  grid-column: 1/-1;
+  border-radius: 3px;
+  height: 5px;
+  background: var(--track);
+  overflow: hidden;
+}
+.port-total i span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--wire);
+  transition: width 0.25s;
+}
+.patch-tip {
+  margin-top: 4px;
+}
+@container patch (max-width:945px) {
+  .panel-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .patch-detail {
+    display: flex;
+    min-height: 0;
+    align-items: center;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .patch-detail:has(.patch-device) .row {
+    gap: 12px;
+  }
+  .patch-detail .patch-device,
+  .patch-detail .link {
+    width: auto;
+  }
+  .patch-target {
+    border-top: none;
+    padding-top: 0;
+  }
+  .port-total {
+    display: flex;
+    gap: 6px;
+  }
+  .port-total i {
+    display: none;
+  }
+  .port-total > span:first-child {
+    color: var(--wire);
+  }
+  .patch-tip {
+    margin-top: 0;
+  }
+}
+@container patch (max-width:619px) {
+  .host-anchor {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 3px;
+    padding-right: 4px;
+  }
+  .host-anchor svg {
+    display: none;
+  }
+  .host-anchor b {
+    max-width: 100%;
+    font-size: 13px;
+  }
+  .patch-bank .port-glyph {
+    width: 25px;
+  }
+  .panel-heading .scene-key {
+    margin-left: 0;
+    font-size: 11px;
+    gap: 9px;
+  }
+  .panel-heading {
+    gap: 6px 9px;
+  }
+  .patch-detail b {
+    font-size: 12px;
+  }
+  .patch-scroll {
+    max-height: 72dvh;
+  }
+}
+@media (max-width: 560px) {
+  .wire-filter button {
+    padding: 6px 8px;
+  }
+}

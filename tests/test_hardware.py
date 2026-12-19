@@ -250,3 +250,77 @@ def test_slot_functions_and_storage_bays_require_matching_evidence() -> None:
     slots = [card, dict(card, label="DISK17", bus=drive["bus"])]
     probe.associate_devices(dict(functions=[], slots=slots, memory=[], drives=[drive]), [], [])
     assert drive["bay"] == "17"
+
+
+def test_rdma_multiport_identity_without_counters(sys_root: Path) -> None:
+    root = sys_root / "class/infiniband/hca"
+    for number in (1, 2):
+        port = root / f"ports/{number}"
+        put(port / "state", "4: ACTIVE")
+        put(port / "link_layer", "Ethernet")
+        put(port / "rate", "200 Gb/sec (4X HDR)")
+        put(port / "gid_attrs/ndevs/3", f"lan{number}")
+        put(sys_root / f"class/net/lan{number}/phys_port_name", f"p{number - 1}")
+        (root / f"device/net/lan{number}").mkdir(parents=True)
+    put(root / "ports/2/gid_attrs/ndevs/0", "lan2.10")
+    first, second = probe.links({})
+    assert (first["interface"], second["interface"]) == ("lan1", "lan2")
+    assert (first["portName"], second["portName"]) == ("p0", "p1")
+    assert first["speed"] == second["speed"] == 200000
+    assert first["linkLayer"] == "Ethernet" and "rx" not in first
+    put(root / "ports/1/gid_attrs/ndevs/4", "lan2")
+    assert "interface" not in probe.links({})[0]
+
+
+def test_lldp_bridge_requires_distinct_port_evidence_and_keeps_ids_private(sys_root: Path) -> None:
+    switch = "02:00:00:00:00:01"
+    ports = [
+        dict(kind="RDMA", name=f"card/{i}", interface=f"en{i}", state="ACTIVE") for i in (1, 2)
+    ]
+    report = "\n".join(
+        f"lldp.en{i}.chassis.mac={switch}\nlldp.en{i}.chassis.Bridge.enabled=on\n"
+        f"lldp.en{i}.port.ifname=private-port-{i}"
+        for i in (1, 2)
+    )
+    assert not probe.neighbor_hints(ports, report)
+    assert ports[0]["bridge"]["id"] == ports[1]["bridge"]["id"]
+    assert ports[0]["bridge"]["port"] != ports[1]["bridge"]["port"]
+    assert switch not in json.dumps(ports) and "private-port" not in json.dumps(ports)
+    probe.neighbor_hints(ports, "")
+    assert all("bridge" not in port for port in ports)
+    for invalid in (
+        report + "\n" + report,
+        report.replace("=on", "=off"),
+        report.replace(switch, "bad"),
+    ):
+        row = dict(kind="RDMA", name="card/1", interface="en1", state="ACTIVE")
+        probe.neighbor_hints([row], invalid)
+        assert "bridge" not in row
+    down = dict(kind="RDMA", name="card/1", interface="en1", state="DOWN")
+    probe.neighbor_hints([down], report)
+    assert "bridge" not in down
+
+
+def test_explicit_ub_cables_can_share_a_controller_but_not_a_socket(tmp_path: Path) -> None:
+    config_path = tmp_path / "nodes.json"
+    cabling = {"kind": "UB", "from": "a:URMA-x", "to": "b:URMA-y", "fromPort": 0, "toPort": 4}
+    cables = [cabling, dict(cabling, fromPort=4, toPort=1)]
+    config_path.write_text(json.dumps(dict(config(), links=cables)))
+    inventory = Inventory(read_config(config_path), tmp_path)
+    assert inventory.connections([]) == cables
+    for change in (
+        {"fromPort": None},
+        {"fromPort": -1},
+        {"fromPort": True},
+        {"toPort": 4},
+        {"kind": "RDMA"},
+    ):
+        config_path.write_text(
+            json.dumps(dict(config(), links=[cabling, dict(cables[1], **change)]))
+        )
+        with pytest.raises(ValueError):
+            read_config(config_path)
+    del cabling["toPort"]
+    config_path.write_text(json.dumps(dict(config(), links=[cabling])))
+    with pytest.raises(ValueError):
+        read_config(config_path)

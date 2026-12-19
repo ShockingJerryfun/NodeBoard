@@ -20,6 +20,7 @@ import {
   PCFSoftShadowMap,
   PlaneGeometry,
   Raycaster,
+  RingGeometry,
   Scene,
   Vector2,
   Vector3,
@@ -30,7 +31,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Chassis } from './model'
 import { hardware, type Anchor } from './hardware'
-import { wiring } from './links'
+import { wiring, type SocketAnchor } from './links'
 import { stack } from './rack'
 import type { Route } from '../model/fabric'
 
@@ -154,8 +155,14 @@ export function createView(canvas: HTMLCanvasElement, hooks: Hooks) {
   function draw() {
     frame = 0
     if (!width || !height) return
+    for (const port of wires.children)
+      if (port instanceof Mesh && port.geometry instanceof RingGeometry)
+        port.quaternion.copy(camera.quaternion)
     renderer.render(scene, camera)
     const placed: Marker[] = []
+    const outward = new Vector3(-1, 0, 1)
+      .normalize()
+      .applyQuaternion(camera.quaternion.clone().invert()).x
     for (const p of pins) {
       if (focus && p.id !== focus) continue
       if (marked && !p.host && p.id !== marked) continue
@@ -166,9 +173,15 @@ export function createView(canvas: HTMLCanvasElement, hooks: Hooks) {
           ((1 - v.y) * height) / 2 + (p.host ? (camera.position.z >= controls.target.z ? 14 : -14) : 0)
         if (x < 10 || x > width - 10 || y < 13 || y > height - 12) continue
         const margin = Math.min(width * 0.21 + 3, width < 760 ? 72 : 122)
-        const left = MathUtils.clamp(x, margin, width - margin)
+        const offset = machines.length >= 3 ? 96 : width >= 1280 && machines.length === 2 ? 65 : 0
+        const spread = p.host && !focus && width > 1000 ? offset * outward : 0
+        const left = MathUtils.clamp(x + spread, margin, width - margin)
         if (
-          placed.some((other) => Math.abs(other.y - y) < 36 && Math.abs(other.x - left) < margin * 1.75)
+          placed.some(
+            (other) =>
+              Math.abs(other.y - y) < (other.host && p.host && width >= 760 && !closed ? 73 : 36) &&
+              Math.abs(other.x - left) < margin * 1.75,
+          )
         )
           continue
         placed.push({ id: p.id, host: p.host, x: left, y })
@@ -225,9 +238,9 @@ export function createView(canvas: HTMLCanvasElement, hooks: Hooks) {
         : angle === 'rear'
           ? machines[0]?.isolated
             ? new Vector3(-0.61, 0.84, -1)
-            : new Vector3(-0.15, 0.22, -1)
+            : new Vector3(-0.15, 0.37, -1)
           : !id && machines.length > 1
-            ? new Vector3(1.03, closed ? 0.39 : 0.62, 1)
+            ? new Vector3(-1.08, closed ? 0.39 : 0.62, -1)
             : new Vector3(0.48, 0.76, 1)
     camera.position.copy(controls.target).addScaledVector(direction.normalize(), 120)
     controls.update()
@@ -264,10 +277,11 @@ export function createView(canvas: HTMLCanvasElement, hooks: Hooks) {
       frame.renderOrder = 1
       outlines.add(glow, frame)
     }
-    marked = routes.find((r) => keys.has(r.id))?.id ?? ''
+    const active = routes.filter((r) => keys.has(r.id))
+    marked = active.length === 1 ? (active[0]?.id ?? '') : ''
     for (const o of wires.children) {
       if (o instanceof Mesh) {
-        const muted = !!marked && marked !== o.name
+        const muted = active.length > 0 && !keys.has(o.name)
         o.material.opacity = muted ? 0.16 : 1
         o.material.depthWrite = !muted
         if (o.material instanceof MeshStandardMaterial)
@@ -282,7 +296,7 @@ export function createView(canvas: HTMLCanvasElement, hooks: Hooks) {
     dispose(wires)
     targets.length = pins.length = 0
     hostBounds.clear()
-    const anchors = new Map<string, { host: string; socket: Vector3 }>()
+    const anchors = new Map<string, SocketAnchor>()
     const stacked = levels.length > 1
     for (const { node: model, origin: center, height: levelHeight } of levels) {
       const { group, anchors: parts } = hardware(model, split)
@@ -304,14 +318,15 @@ export function createView(canvas: HTMLCanvasElement, hooks: Hooks) {
         })
         enclosure.union(area)
         const isPort = anchor.part.kind === 'port'
-        if (!isPort && anchor.part.kind !== 'gpu') continue
+        const controller = anchor.part.kind === 'adapter'
+        if (!isPort && anchor.part.kind !== 'gpu' && !controller) continue
         const socket = area.getCenter(new Vector3())
         if (isPort) socket.set(socket.x, center.y + 0.337, area.min.z - 0.023)
         else socket.y = area.max.y
-        if (anchor.part.jack?.local) anchors.set(anchor.part.jack.local, { host: model.id, socket })
-        for (const key of anchor.part.units) {
-          if (!anchors.has(key)) anchors.set(key, { host: model.id, socket })
-        }
+        if (controller) socket.z = area.min.z
+        const endpoint = { host: model.id, socket, width: anchor.part.width }
+        if (anchor.part.socketKey) anchors.set(anchor.part.socketKey, endpoint)
+        else for (const key of anchor.part.units) anchors.set(controller ? 'card:' + key : key, endpoint)
       }
       if (model.isolated) {
         hostBounds.set(model.id, corners(enclosure.expandByScalar(0.08)))

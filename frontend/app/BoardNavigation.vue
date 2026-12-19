@@ -32,7 +32,7 @@ const legend: Record<ResourceStatus, string> = {
   mine: '我的',
   occupied: '已占',
   fault: '异常',
-  offline: '离线',
+  offline: '离线或未知',
 }
 function filter(key: ResourceStatus) {
   b.overview()
@@ -65,7 +65,7 @@ function home() {
         ><Search :size="16" /><input
           v-model="b.query"
           type="search"
-          placeholder="搜索主机、使用人或 GPU"
+          placeholder="搜索主机、设备或预约人"
           aria-label="搜索资源"
           @input="b.overview"
       /></label>

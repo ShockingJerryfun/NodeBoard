@@ -1,4 +1,5 @@
 .nb-unit {
+  container: unit/inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -40,9 +41,10 @@
 }
 
 .nb-unit[data-selected='true'] {
-  border-color: var(--nb-select-ring);
+  border-color: transparent;
+  z-index: 1;
   box-shadow: var(--nb-select-glow);
-  background: var(--nb-bg-card);
+  background: var(--pale);
 }
 
 .nb-unit__check {
@@ -63,25 +65,9 @@
   box-shadow: 0 2px 4px rgba(79, 70, 229, 0.35);
 }
 
-.nb-unit__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.nb-unit__title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--nb-text-primary);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 .nb-unit__dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -101,60 +87,19 @@
   background: var(--nb-status-offline-dot);
 }
 
-.nb-unit__affinity {
-  font-size: 11px;
-  padding: 1px 5px;
-  white-space: nowrap;
-  border-radius: 4px;
-  background: var(--nb-bg-hover);
-  color: var(--nb-text-secondary);
-}
-
-.nb-unit__metrics {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.nb-metric-row {
-  display: grid;
-  grid-template-columns: 36px 1fr auto;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--nb-text-secondary);
-}
-.nb-metric-track {
-  height: 4px;
-  border-radius: var(--nb-radius-pill);
-  background: var(--track);
-  overflow: hidden;
-}
-.nb-metric-fill {
-  display: block;
-  height: 100%;
-  border-radius: var(--nb-radius-pill);
-  transition: width 0.3s ease;
-}
-.nb-metric-fill[data-level='low'] {
-  background: var(--nb-grad-load-low);
-}
-.nb-metric-fill[data-level='mid'] {
-  background: var(--nb-grad-load-mid);
-}
-.nb-metric-fill[data-level='high'] {
-  background: var(--nb-grad-load-high);
-}
-
 .nb-unit__footer {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 7px;
-  border-top: 1px dashed var(--nb-border-subtle);
+
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.2;
 }
 .nb-unit__owner {
+  display: flex;
+  font-size: 11px;
+  gap: 5px;
+  align-items: center;
   font-weight: 500;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -183,10 +128,10 @@
 
 .unit-action {
   width: 100%;
-  padding: 11px 12px 9px;
+  padding: 9px 10px;
   display: grid;
-  gap: 8px;
-  align-content: start;
+  gap: 4px;
+  align-content: center;
   justify-content: stretch;
   min-width: 0;
   flex: 1;
@@ -197,95 +142,26 @@
   opacity: 1;
   cursor: not-allowed;
 }
-.nb-unit:has(.unit-info) .nb-unit__header {
-  padding-right: 18px;
-}
 .unit-info {
   position: absolute;
-  right: 3px;
-  top: 6px;
+  right: 1px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 25px;
   height: 26px;
-  color: var(--muted);
+  color: var(--soft);
   border-radius: 50%;
 }
 .unit-info:hover {
   background: var(--track);
-  color: var(--ink);
-}
-.nb-unit__title .spec {
-  font-size: 12px;
-  font-weight: 500;
-}
-.nb-unit__metrics .nb-num {
-  min-width: 44px;
-  text-align: right;
-}
-.nb-metric-track[data-unknown='true'] {
-  background: repeating-linear-gradient(90deg, var(--track) 0 5px, transparent 5px 7px);
-}
-.busy-vram {
-  margin-right: 4px;
-  color: var(--warn);
-  font-size: 10px;
-  font-family: var(--nb-font-sans);
+  color: var(--accent);
 }
 .unit-owner-line {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.small-units,
-.inactive {
-  display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  align-items: stretch;
-}
-.small-unit {
-  border-radius: 8px;
-  max-width: 100%;
-}
-.small-unit .unit-action {
-  padding: 6px 9px;
-  gap: 4px;
-}
-.small-unit .nb-unit__title {
-  font-size: 12px;
-  font-weight: 530;
-}
-.small-unit .nb-unit__footer {
-  padding-top: 0;
-  border: 0;
-  font-size: 11px;
-}
-.inactive {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
-}
-.inactive .small-unit .unit-action {
-  padding: 7px 8px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: 2px 6px;
-  padding-right: 25px;
-}
-.inactive .small-unit .nb-unit__header {
-  padding: 0;
-}
-.inactive .unit-info {
-  top: 50%;
-  transform: translateY(-50%);
-  right: 1px;
-}
-.inactive .nb-unit__owner {
-  font-size: 11px;
-}
-.small-units {
-  align-items: flex-start;
+  justify-content: start;
 }
 .cores,
 .whole {
@@ -311,4 +187,434 @@
   color: var(--ink);
   max-width: 30%;
   overflow-wrap: anywhere;
+}
+.nb-unit[data-status='available'] {
+  border-color: transparent;
+}
+.nb-unit[data-status='available']:hover {
+  background: var(--inset);
+}
+.nb-unit:has(.unit-info) .unit-action {
+  padding-right: 27px;
+}
+.device-name,
+.vram,
+.gpu-thermal,
+.gpu-thermal span,
+.net-speed,
+.flow-values,
+.flow-values span,
+.numa-reading,
+.misc-reading,
+.numa-stat,
+.numa-head,
+.disk-reading {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.device-name {
+  line-height: 1.35;
+  font-size: 13px;
+  gap: 7px;
+}
+.device-name span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.device-name b,
+.device-name span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.device-name b {
+  font-weight: 635;
+}
+.gpu-reading .device-name b {
+  flex-shrink: 0;
+}
+.gpu-reading,
+.nic-reading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.gpu-reading {
+  --die-size: 53px;
+}
+.gpu-die {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: var(--die-size);
+  height: var(--die-size);
+  color: #04b8b7;
+}
+.gpu-die[data-level='mid'] {
+  color: #4888f1;
+}
+.gpu-die[data-level='high'] {
+  color: #f48636;
+}
+.gpu-die[data-level='unknown'] {
+  color: var(--soft);
+}
+.gpu-die svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.gpu-die rect {
+  transition: stroke-dasharray 0.4s ease;
+}
+.gpu-die b {
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: -0.4px;
+  font-weight: 680;
+}
+.gpu-spec,
+.net-spec {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.vram {
+  font-size: 11px;
+  justify-content: space-between;
+  gap: 2px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.vram em,
+.vram[data-warm='true'] {
+  color: var(--warn);
+}
+.vram em {
+  font-size: 10px;
+  font-style: normal;
+}
+.vram-cells {
+  height: 6px;
+  background: var(--track);
+  border-radius: 2px;
+  mask: repeating-linear-gradient(90deg, #000 0 calc(6.25% - 2px), transparent calc(6.25% - 2px) 6.25%);
+}
+.vram-cells[data-unknown='true'] {
+  opacity: 0.45;
+}
+.vram-cells i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #25c9d5, #5293ed);
+  transition: width 0.38s ease;
+}
+.vram[data-warm='true'] + .vram-cells i {
+  background: linear-gradient(90deg, #ffbd59, #ff7a4a);
+}
+.gpu-thermal,
+.net-speed,
+.flow-values {
+  font-size: 11px;
+  color: var(--muted);
+  gap: 8px;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.gpu-thermal > span,
+.flow-values span {
+  gap: 2px;
+}
+.net-speed > span,
+.gpu-thermal > span {
+  display: inline-flex;
+  align-items: center;
+}
+.net-speed .numa-short,
+.gpu-thermal .numa-short {
+  display: none;
+}
+@container unit (max-width:265px) {
+  .net-speed .numa-short,
+  .gpu-thermal .numa-short {
+    display: inline;
+  }
+  .net-speed .numa-long,
+  .gpu-thermal .numa-long {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .nb-unit:not(:hover):not(:focus-within) .unit-info {
+    opacity: 0.62;
+  }
+  .nb-unit .unit-info {
+    transition:
+      opacity 0.15s,
+      background-color 0.15s;
+  }
+}
+.gpu-thermal > span:last-child,
+.net-speed > span:nth-child(2) {
+  margin-left: auto;
+}
+.gpu-thermal:empty {
+  display: none;
+}
+.gpu-thermal svg {
+  color: var(--soft);
+}
+.lane-grid .nb-unit[data-variant='gpu'] .unit-info {
+  top: 13px;
+}
+.lane-grid .nb-unit[data-variant='gpu'][data-status='available'] .nb-unit__footer {
+  position: absolute;
+  left: 9px;
+  bottom: 5px;
+  max-width: 57px;
+}
+.lane-grid .nb-unit[data-variant='gpu'][data-status='available'] .gpu-die {
+  margin-top: -13px;
+}
+.lane-grid .nb-unit[data-variant='gpu'][data-status='available'] .nb-unit__dot {
+  display: none;
+}
+.lane-grid .nb-unit[data-variant='gpu'][data-status='available'] .nb-unit__owner {
+  font-size: 10px;
+  justify-content: center;
+  width: 54px;
+}
+.port-glyph {
+  width: 30px;
+  display: block;
+  color: var(--accent);
+}
+.port-glyph[data-kind='UB'] {
+  color: var(--nb-link-ub);
+}
+.port-glyph[data-kind='Ethernet'] {
+  color: #139c9a;
+}
+.port-glyph:not([data-state='UP']) {
+  color: var(--soft);
+  opacity: 0.7;
+}
+.port-glyph .link-light {
+  fill: var(--green);
+}
+.port-glyph[data-state='DOWN'] .link-light {
+  fill: var(--red);
+}
+.port-glyph:is([data-state='OFFLINE'], [data-state='UNKNOWN']) .link-light {
+  fill: var(--muted);
+}
+.net-spec {
+  gap: 2px;
+}
+.socket-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.socket-value {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+.socket-value small {
+  font-size: 10px;
+  line-height: 1.15;
+  max-width: 50px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nic-reading.ub-bank {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ub-bank .socket-group {
+  order: 1;
+  max-width: 126px;
+}
+.ub-bank .port-glyph {
+  width: 25px;
+}
+.flow-values {
+  color: var(--ink);
+  font-weight: 540;
+}
+.flow-values svg {
+  color: #03adc8;
+}
+.flow-values span + span svg {
+  color: var(--orange);
+}
+.nic-reading .live-count {
+  font-size: 11px;
+}
+.small-units {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.unit-band {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.unit-band .nb-unit {
+  max-width: 100%;
+  flex: 1 1 auto;
+  border-radius: 10px;
+  container-type: normal;
+}
+.small-unit .unit-action {
+  padding: 6px 7px;
+  font-size: 12px;
+}
+.small-unit:has(.unit-info) .unit-action {
+  padding-right: 23px;
+}
+.small-unit .unit-info {
+  width: 21px;
+  right: 1px;
+}
+.small-unit .unit-info svg {
+  width: 12px;
+}
+.unit-band .nb-unit[data-status='available']:not([data-selected='true']) {
+  background: var(--nb-bg-subtle);
+}
+.unit-band .nb-unit:hover[data-status='available']:not([data-selected='true']) {
+  background: var(--inset);
+}
+.numa-reading,
+.misc-reading,
+.disk-reading {
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.numa-stat,
+.disk-reading small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.numa-reading b,
+.misc-reading b,
+.disk-reading b {
+  font-weight: 560;
+  white-space: nowrap;
+}
+.numa-head svg {
+  color: #508bde;
+}
+.misc-reading svg {
+  color: var(--violet);
+}
+.disk-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.disk-icon > i {
+  position: absolute;
+  background: var(--track);
+  width: 16px;
+  height: 3px;
+  top: 7px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.disk-icon > i span {
+  display: block;
+  height: 100%;
+  background: var(--cyan);
+}
+.disk-icon.limited > i span {
+  background: var(--orange);
+}
+.disk-reading:has(.limited) small {
+  color: var(--warn);
+}
+.disk-reading b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 14em;
+}
+.numa-reading .mem-stat {
+  color: var(--violet);
+}
+.unit-band .nb-unit:only-child {
+  flex-grow: 0;
+}
+.nb-unit:not(.small-unit) .numa-reading {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@container unit (max-width:256px) {
+  .gpu-reading {
+    gap: 7px;
+  }
+  .gpu-thermal {
+    gap: 4px;
+  }
+  .gpu-thermal > span:last-child {
+    margin-left: 0;
+  }
+  .ub-bank .port-glyph {
+    width: 21px;
+  }
+  .ub-bank .socket-group {
+    gap: 2px;
+    max-width: 94px;
+  }
+  .nic-reading {
+    gap: 6px;
+  }
+  .nic-reading .device-name {
+    gap: 4px;
+  }
+  .vram {
+    font-size: 10px;
+  }
+}
+@container unit (max-width:218px) {
+  .nic-reading.ub-bank {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nic-reading.ub-bank .net-spec {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .ub-bank .port-glyph {
+    width: 25px;
+  }
+  .ub-bank .socket-group {
+    max-width: none;
+  }
+  .gpu-thermal > span:last-child {
+    display: none;
+  }
+  .gpu-reading .device-name {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .nic-reading:not(.ub-bank) .flow-values {
+    grid-column: 1/-1;
+  }
+  .gpu-reading .vram > span:first-child:not(:has(em)) {
+    display: none;
+  }
 }

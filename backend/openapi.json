@@ -980,6 +980,16 @@
                 "to": {
                   "type": "string"
                 },
+                "fromPort": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "已核实的 UB 起点物理端口 index。与 toPort 成对给出，缺省时为设备级配置。"
+                },
+                "toPort": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "已核实的 UB 终点物理端口 index。与 fromPort 成对给出。"
+                },
                 "source": {
                   "type": "string",
                   "enum": [
@@ -1271,6 +1281,36 @@
                 },
                 "interface": {
                   "type": "string"
+                },
+                "portName": {
+                  "type": "string",
+                  "description": "内核报告的物理端口名称。缺失时使用采集到的设备端口名。"
+                },
+                "linkLayer": {
+                  "type": "string",
+                  "enum": [
+                    "Ethernet",
+                    "InfiniBand"
+                  ],
+                  "description": "RDMA 端口的链路层类型。"
+                },
+                "bridge": {
+                  "type": "object",
+                  "description": "本端 LLDP 观察到的桥接邻居。仅用于按设备、端口匹配，不代表节点直连。",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "邻居设备的匿名匹配标识。"
+                    },
+                    "port": {
+                      "type": "string",
+                      "description": "邻居端口的匿名匹配标识。"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "port"
+                  ]
                 },
                 "speed": {
                   "type": [

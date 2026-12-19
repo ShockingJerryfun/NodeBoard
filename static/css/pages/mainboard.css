@@ -321,31 +321,43 @@
   font-size: 11px;
   color: #bad2d1;
 }
-.jack {
-  width: 25px;
-  height: 19px;
-  border: 2px solid #a6b7bc;
-  box-shadow: 0 2px #0003;
-  position: relative;
-  display: block;
-  background: #06181b;
-  border-radius: 4px;
-  margin-bottom: 3px;
+.pcb-jacks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: start;
+  gap: 2px;
+  margin-top: 2px;
+  max-width: calc(100% - 12px);
 }
-.jack i {
-  display: block;
-  margin: 2px 3px;
-  height: 6px;
-  background: repeating-linear-gradient(90deg, #e4c284 0 1px, transparent 1px 3px);
+.pcb-jacks > span {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
 }
-.jack:after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 5px;
-  right: 5px;
-  height: 3px;
-  background: #a6b7bc;
+.pcb-jacks .port-glyph {
+  width: 14px;
+  --card: #112d30;
+}
+.pcb-jacks > span:only-child .port-glyph {
+  width: 24px;
+}
+.pcb-jacks small {
+  color: #c9e4df;
+  font-size: 9px;
+}
+.pcb-jacks .port-glyph[data-state='UP'][data-kind='UB'] {
+  color: #b4a3ff;
+}
+.pcb-jacks .port-glyph[data-state='UP'][data-kind='RDMA'] {
+  color: #6db8ff;
+}
+.pcb-jacks .port-glyph[data-state='UP'][data-kind='Ethernet'] {
+  color: #36cbc4;
+}
+.nic-port .unit-action {
+  align-items: center;
+  text-align: center;
 }
 .nic-port[data-status='fault'] {
   background: #223939;
@@ -803,9 +815,7 @@
   .physical .processor {
     padding: 5px;
   }
-  .part-wrap .jack {
-    width: 21px;
-  }
+
   .nic-port .part-info {
     right: -2px;
   }

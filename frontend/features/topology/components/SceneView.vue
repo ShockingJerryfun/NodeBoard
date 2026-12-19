@@ -32,12 +32,15 @@ import { useBoard } from '@/app/board'
 import { endTime } from '@/shared/resources'
 import type { Layout } from '../model/layouts'
 import type { Route } from '../model/fabric'
+import { jackTitle } from '../model/adapters'
+import PortGlyph from '@/shared/components/PortGlyph.vue'
+import WireLegend from './WireLegend.vue'
 import { chassis, type PartKind } from '../scene/model'
 import type { createView, Marker, ViewAngle } from '../scene/view'
 import DeviceInfo from './DeviceInfo.vue'
 import BoardPad from './BoardPad.vue'
 
-const props = defineProps<{ layouts: Layout[]; paths: Route[] }>()
+const props = defineProps<{ layouts: Layout[]; paths: Route[]; protocol?: Route['protocol'] }>()
 const emit = defineEmits<{ fallback: [] }>()
 const b = useBoard()
 const canvas = ref<HTMLCanvasElement>()
@@ -54,13 +57,54 @@ const labels = ref(true)
 const loading = ref(true)
 const nodes = computed(() => new Map(b.nodes.map((n) => [n.host.id, n.host])))
 const scene = computed(() =>
-  b.all.filter((n) => nodes.value.has(n.host.id)).map((n) => chassis(n, props.layouts)),
+  b.all
+    .filter((n) => nodes.value.has(n.host.id))
+    .map((n) => chassis(n, props.layouts, b.cards.get(n.host.id))),
 )
 const links = computed(() => new Map(props.paths.map((p) => [p.id, p])))
-const units = computed(() => new Map(b.all.flatMap((n) => n.items.map((u) => [u.id, u] as const))))
+const cables = computed(() => props.paths.filter((p) => p.scope !== 'local'))
+const leads = computed(() => props.paths.filter((p) => p.scope === 'local'))
+const looseByHost = computed(() =>
+  scene.value
+    .map((m) => ({
+      host: m.id,
+      ports: leads.value.filter((l) => l.endpoints[0]?.startsWith(m.id + ':')),
+    }))
+    .filter((row) => row.ports.length),
+)
+function socketNote(path: Route, i: number) {
+  const jack = b.jacks.get(path.sockets[i] ?? '')
+  return jack ? jackTitle(jack) : ''
+}
+const units = computed(() => b.units)
 const filtered = computed(() => new Set(b.nodes.flatMap((n) => n.items.map((u) => u.id))))
 const parts = computed(
   () => new Map(scene.value.flatMap((m) => m.parts.map((p) => [p.id, { ...p, host: m.id }] as const))),
+)
+const ports = computed(
+  () =>
+    new Map(
+      scene.value.map((m) => {
+        const groups = (b.cards.get(m.id) ?? [])
+          .map((card) => ({
+            key: card.key,
+            name: card.label,
+            caption: card.controller != null ? card.label : card.legend,
+            sockets: card.jacks.flatMap((jack) => {
+              const id = m.id + ':port:' + jack.key
+              return parts.value.has(id) &&
+                filtered.value.has(jack.unit.id) &&
+                (!props.protocol ||
+                  jack.kind === props.protocol ||
+                  props.paths.some((p) => p.sockets.includes(jack.key)))
+                ? [{ id, jack }]
+                : []
+            }),
+          }))
+          .filter((c) => c.sockets.length)
+        return [m.id, groups] as const
+      }),
+    ),
 )
 const entity = computed(() => parts.value.get(selected.value))
 const link = computed(() => links.value.get(selected.value))
@@ -107,17 +151,28 @@ const highlights = computed(() => {
   const ids = new Set(b.keys)
   const cable = new Set(link.value?.endpoints ?? [])
   const sockets = new Set(link.value?.sockets ?? [])
+  const part = entity.value
+  const tracingPart = part?.kind === 'port' || part?.kind === 'adapter'
+  const traced = tracingPart
+    ? props.paths.filter((r) =>
+        part.socketKey
+          ? r.sockets.includes(part.socketKey)
+          : r.endpoints.some((id) => part.units.includes(id)),
+      )
+    : []
+  for (const r of traced) {
+    r.sockets.forEach((k) => sockets.add(k))
+    r.endpoints.forEach((id) => cable.add(id))
+  }
   return [
     selected.value,
+    ...traced.map((r) => r.id),
     ...Array.from(parts.value.values())
       .filter((p) =>
         p.units.some(
           (u) =>
-            ids.has(u) ||
-            (p.kind !== 'slot' &&
-              cable.has(u) &&
-              (!p.jack || !sockets.size || sockets.has(p.jack.local ?? ''))) ||
-            (b.filtered && filtered.value.has(u)),
+            (!link.value && !tracingPart && (ids.has(u) || (b.filtered && filtered.value.has(u)))) ||
+            (p.kind !== 'slot' && cable.has(u) && (!p.socketKey || sockets.has(p.socketKey))),
         ),
       )
       .map((p) => p.id),
@@ -147,7 +202,13 @@ const slots = computed(() => {
     }) ?? []
   )
 })
-const points = computed(() => (labels.value ? pins.value : []))
+const points = computed(() =>
+  labels.value
+    ? pins.value.filter(
+        (p) => p.host || cables.value.length <= 3 || p.id === selected.value || p.id === hover.value.id,
+      )
+    : [],
+)
 const hoverStyle = computed(() => {
   const h = hover.value
   const width = canvas.value?.clientWidth ?? 0
@@ -213,7 +274,7 @@ function resetView() {
 function toggle(id: string) {
   if (isolated.value?.host === id) aim(id)
   if (links.value.has(id) && focus.value) aim('')
-  const pin = pins.value.find((p) => p.id === id)
+  const pin = pins.value.find((p) => p.id === id || p.id === parts.value.get(id)?.host)
   const x = pin?.x ?? hover.value.x
   if (x) leftPanel.value = x > (canvas.value?.clientWidth ?? 0) / 2
   selected.value = selected.value === id ? '' : id
@@ -360,19 +421,40 @@ onBeforeUnmount(() => {
       />
       <div v-if="loading" class="scene-loading">正在构建机箱…</div>
       <template v-for="pin in points" :key="pin.id">
-        <button
+        <div
           v-if="pin.host && nodes.has(pin.id)"
-          class="scene-tag scene-node"
-          :aria-pressed="selected === pin.id"
+          class="scene-tag scene-stack"
           :style="{ left: pin.x + 'px', top: pin.y + 'px' }"
-          @click="toggle(pin.id)"
         >
-          <i :class="{ offline: !nodes.get(pin.id)?.online }" /><b>{{ nodes.get(pin.id)?.name }}</b>
-          <span>{{
-            nodes.get(pin.id)?.online ? nodes.get(pin.id)?.metrics?.board?.product || '逻辑排布' : '离线'
-          }}</span
-          ><ChevronRight :size="13" />
-        </button>
+          <button class="scene-node" :aria-pressed="selected === pin.id" @click="toggle(pin.id)">
+            <i :class="{ offline: !nodes.get(pin.id)?.online }" /><b>{{ nodes.get(pin.id)?.name }}</b>
+            <span>{{
+              nodes.get(pin.id)?.online
+                ? nodes.get(pin.id)?.metrics?.board?.product || '逻辑排布'
+                : '离线'
+            }}</span
+            ><ChevronRight :size="13" />
+          </button>
+          <div class="scene-ports" v-if="ports.get(pin.id)?.length && !isolated && !closed">
+            <div v-for="card in ports.get(pin.id)" :key="card.key">
+              <small>{{ card.caption }}</small>
+              <div>
+                <button
+                  v-for="{ id, jack } in card.sockets"
+                  :key="id"
+                  :data-jack="jack.key"
+                  :title="card.name + ' · ' + jackTitle(jack)"
+                  :aria-label="[nodes.get(pin.id)?.name, card.name, jackTitle(jack)].join(' · ')"
+                  :aria-pressed="selected === id"
+                  :class="{ highlight: highlights.includes(id) }"
+                  @click="toggle(id)"
+                >
+                  <PortGlyph :kind="jack.kind" :state="jack.state" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
         <button
           v-else-if="links.has(pin.id)"
           class="scene-tag scene-net"
@@ -431,7 +513,7 @@ onBeforeUnmount(() => {
           <small v-if="!host?.online">离线 · 上次采样</small>
           <h3><component :is="icon[entity.kind]" :size="17" />{{ entity.name }}</h3>
           <p>{{ entity.note }}</p>
-          <DeviceInfo :part="entity" :units="resources" :online="!!host?.online" :paths="paths" />
+          <DeviceInfo :part="entity" :units="resources" :paths="paths" @trace="trace" />
           <div v-if="entity.kind === 'adapter' || isolated" class="actions">
             <button class="secondary" @click="aim(isolated ? entity.host : entity.id)">
               <Focus :size="14" />{{ isolated ? '返回整机' : '单独查看网卡' }}
@@ -440,7 +522,9 @@ onBeforeUnmount(() => {
           <small v-if="entity.kind === 'dimm' && entity.units.length">预约范围为整机内存</small>
         </template>
         <template v-else-if="link">
-          <p v-if="link.kind === 'subnet'">
+          <p v-if="link.scope === 'local'">短线表示本端已连接，尚未识别对端。</p>
+          <p v-else-if="link.scope === 'bridge'">{{ link.label }} · 同一桥接设备上的独立端口</p>
+          <p v-else-if="link.kind === 'subnet'">
             {{ link.label }} · 仅表示地址前缀相同，直连关系与可达性未知。
           </p>
           <p v-else>
@@ -487,8 +571,10 @@ onBeforeUnmount(() => {
             </button>
           </details>
         </template>
-        <div class="scene-unit" v-for="u in resources" :key="u.id" @click.capture="full = false">
-          <small v-if="link">{{ u.serverName }} · {{ u.spec }}</small>
+        <div class="scene-unit" v-for="(u, i) in resources" :key="u.id" @click.capture="full = false">
+          <small v-if="link">{{
+            [u.serverName, u.spec, socketNote(link, i)].filter(Boolean).join(' · ')
+          }}</small>
           <BoardPad :unit="u" info :muted="!filtered.has(u.id)"
             ><b>{{ u.label }}</b></BoardPad
           >
@@ -499,6 +585,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
     <div class="scene-caption">
+      <WireLegend v-if="!focus && paths.length" :paths="paths" />
       <small>{{ caption }}</small>
       <small>左键拖动平移 · 右键或 Shift 拖动旋转 · 滚轮随指针缩放</small>
     </div>
@@ -507,13 +594,15 @@ onBeforeUnmount(() => {
     <div class="row">
       <h3><Cable :size="17" />节点互联</h3>
       <small
-        >{{ paths.filter((l) => l.kind !== 'subnet').length }} 条设备连线 ·
-        {{ paths.filter((l) => l.kind === 'subnet').length }} 个共享网段</small
+        >{{ cables.filter((l) => l.scope === 'direct').length }} 条设备连线 ·
+        {{ cables.filter((l) => l.scope === 'bridge').length }} 个桥接邻居 ·
+        {{ cables.filter((l) => l.kind === 'subnet').length }} 个共享网段 ·
+        {{ leads.length }} 口对端未知</small
       >
     </div>
     <small v-if="!paths.length">当前可见设备没有可匹配的连线或共享网段。</small>
     <div
-      v-for="p in paths"
+      v-for="p in cables"
       :key="p.id"
       class="scene-path"
       :data-kind="p.kind"
@@ -524,11 +613,48 @@ onBeforeUnmount(() => {
         <i />{{ p.label }}<small>{{ p.source }}{{ p.active ? '' : ' · 端点异常' }}</small>
       </button>
       <div>
-        <button v-for="id in p.endpoints" :key="id" @click="b.detail(units.get(id)?.serverId ?? '', id)">
-          {{ units.get(id)?.serverName }} · {{ units.get(id)?.label }}<ChevronRight :size="13" />
+        <button
+          v-for="(id, i) in p.endpoints"
+          :key="id"
+          :title="socketNote(p, i)"
+          @click="b.detail(units.get(id)?.serverId ?? '', id)"
+        >
+          {{
+            [
+              units.get(id)?.serverName,
+              units.get(id)?.label,
+              p.names[i] !== units.get(id)?.label ? p.names[i] : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          }}<ChevronRight :size="13" />
         </button>
       </div>
       <small v-if="p.kind === 'subnet'">仅表示同网段，直连关系未知</small>
+    </div>
+    <div class="loose-ports" v-if="looseByHost.length">
+      <small>本端已连接 · 对端未知</small>
+      <div v-for="row in looseByHost" :key="row.host">
+        <b>{{ nodes.get(row.host)?.name }}</b>
+        <button
+          v-for="p in row.ports"
+          :key="p.id"
+          :data-kind="p.kind"
+          :aria-pressed="selected === p.id"
+          :style="{ '--wire': p.color }"
+          :title="socketNote(p, 0)"
+          @click="trace(p.id)"
+        >
+          <i />{{
+            p.kind === 'UB'
+              ? b.byUnit.get(p.endpoints[0] ?? '')?.label
+              : 'RDMA' === p.kind
+                ? 'RDMA'
+                : 'LAN'
+          }}
+          {{ p.names[0] }}
+        </button>
+      </div>
     </div>
   </div>
 </template>

@@ -6,17 +6,19 @@ import ResourceUnit from './ResourceUnit.vue'
 import type { Machine } from '../resources'
 const props = defineProps<{ machine: Machine; cpu?: boolean }>()
 const b = useBoard()
-const items = computed(() =>
-  props.machine.items.filter(
-    (r) => (props.cpu && r.group === 'cpu') || ['memory', 'disk', 'pmu'].includes(r.group),
-  ),
+const domains = computed(() => (props.cpu ? props.machine.items.filter((r) => r.group === 'cpu') : []))
+const other = computed(() =>
+  props.machine.items.filter((r) => ['memory', 'disk', 'pmu'].includes(r.group)),
 )
 </script>
 <template>
-  <div v-if="items.length" class="small-units">
-    <ResourceUnit v-for="r in items" :key="r.id" :r="r" compact :details="false" />
-    <button class="cores" v-if="cpu" @click="b.detail(machine.host.id, 'cores')">
-      <Cpu :size="13" />按核选
-    </button>
+  <div v-if="domains.length || other.length" class="small-units">
+    <div class="unit-band" v-if="domains.length">
+      <ResourceUnit v-for="r in domains" :key="r.id" :r="r" compact />
+      <button class="cores" @click="b.detail(machine.host.id, 'cores')"><Cpu :size="13" />按核选</button>
+    </div>
+    <div class="unit-band" v-if="other.length">
+      <ResourceUnit v-for="r in other" :key="r.id" :r="r" compact />
+    </div>
   </div>
 </template>

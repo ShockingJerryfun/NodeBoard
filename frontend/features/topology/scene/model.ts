@@ -3,7 +3,7 @@ import { pcie } from '@/shared/resources'
 import { size } from '@/shared/format'
 import { describeStick, drivePlace, ioRoute, physicalMap, type Stick } from '../model/machine'
 import type { PhysicalPort } from '@/shared/types/board'
-import { adapters, physicalJacks, type Adapter } from './adapters'
+import { adapters, type Adapter } from '../model/adapters'
 import { ioGeometry, type Layout, type Module } from '../model/layouts'
 
 export type PartKind = 'adapter' | 'cpu' | 'dimm' | 'port' | 'gpu' | 'slot' | 'drive' | 'controller'
@@ -22,7 +22,7 @@ export type Part = {
   up?: boolean
   lanes?: number
   jack?: PhysicalPort
-  jacks?: PhysicalPort[]
+  socketKey?: string
   io?: string
   adapter?: Pick<Adapter, 'placement' | 'legend'>
 }
@@ -45,7 +45,11 @@ function location(unit: Unit, m: Machine) {
 
 // Dimensions in decimetres. Only a matched catalogue controls physical
 // socket and DIMM order. Unmatched groups have no invented slot identity.
-export function chassis(machine: Machine, layouts: Layout[]): Chassis {
+export function chassis(
+  machine: Machine,
+  layouts: Layout[],
+  cards = adapters(machine, layouts),
+): Chassis {
   const { host, items } = machine
   const m = host.metrics
   const board = m && physicalMap(m, items, layouts)
@@ -136,6 +140,7 @@ export function chassis(machine: Machine, layouts: Layout[]): Chassis {
     machine,
     board?.slots ?? [],
     ioGeometry(m.board ?? undefined, layouts) ?? [],
+    cards,
     add,
   )
   addDrives(board?.drives ?? [], add)
@@ -208,14 +213,9 @@ function moduleFor({ slot, unit, card }: Position, modules: Module[], machine: M
   return matches.length === 1 ? matches[0] : undefined
 }
 
-function addIO(machine: Machine, slots: Board['slots'], modules: Module[], add: Add) {
-  const { host, items } = machine
-  const io = items.filter((r) => r.hardware)
-  const ports = io.filter((u) => u.group !== 'gpu')
+function addIO(machine: Machine, slots: Board['slots'], modules: Module[], cards: Adapter[], add: Add) {
+  const io = machine.items.filter((r) => r.hardware)
   const gpu = io.filter((u) => u.group === 'gpu')
-  const order = (a: Unit, b: Unit) =>
-    numeric(location(a, machine) ?? a.label, location(b, machine) ?? b.label)
-  const cards = adapters(machine, ports.sort(order))
   const positions: Position[] = []
   for (const slot of slots) {
     const attached = gpu.filter((u) => u.hardware?.connector === slot.index)
@@ -237,7 +237,6 @@ function addIO(machine: Machine, slots: Board['slots'], modules: Module[], add: 
   function network(card: Adapter, x: number, width: number, module?: Module) {
     const { legend, placement } = card
     const depth = placement === 'slot' ? 1.68 : placement === 'onboard' ? 1.23 : 1.04
-    const jacks = physicalJacks(card, module)
     const shared = { adapter: { placement, legend }, io: module?.name }
     add({
       kind: 'adapter',
@@ -250,31 +249,31 @@ function addIO(machine: Machine, slots: Board['slots'], modules: Module[], add: 
       width,
       depth,
       fit: 'installed',
-      jacks,
       ...shared,
     })
-    const count = jacks.length || card.ports.length
+    const count = card.jacks.length
     const pitch = (width * 0.94) / count
-    for (let i = 0; i < count; i++) {
-      const jack = jacks[i]
-      const u = card.ports[jack ? 0 : i]
-      if (!u) continue
+    for (const [i, socket] of card.jacks.entries()) {
+      const jack = socket.pin
+      const u = socket.unit
       const hw = u.hardware
       const status = hw && 'state' in hw ? hw.state : ''
       const loc = location(u, machine)
       add({
         kind: 'port',
-        id: 'port:' + u.id + (jack ? '/M' + jack.index : ''),
-        name: jack ? card.label + ' · M' + jack.index : [loc, u.label].filter(Boolean).join(' · '),
+        id: 'port:' + socket.key,
+        socketKey: socket.key,
+        name: jack
+          ? card.label + ' · M' + jack.index
+          : [loc, u.label, socket.name === u.label ? '' : socket.name].filter(Boolean).join(' · '),
         note: [!loc && !module ? '位置未知' : '', u.group, jack?.state ?? status, u.spec, ioRoute(u)]
           .filter(Boolean)
           .join(' · '),
         units: jack ? card.ports.map((p) => p.id) : [u.id],
         fit: 'installed',
         jack,
-        jacks,
         ...shared,
-        up: host.online && (jack ? jack.state === 'UP' : !u.faultReason),
+        up: socket.state === 'UP',
         x: x + pitch * (i - (count - 1) / 2),
         z: -3.64,
         width: Math.min(0.24, pitch * 0.92),
@@ -333,7 +332,7 @@ function addIO(machine: Machine, slots: Board['slots'], modules: Module[], add: 
     )
     return marks
   }
-  const weights = rear.map((a) => Math.max(0.59, a.ports.length * 0.265))
+  const weights = rear.map((a) => Math.max(0.59, a.jacks.length * 0.265))
   const required = weights.reduce((sum, w) => sum + w, 0)
   const portArea = Math.min(
     required,

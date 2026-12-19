@@ -10,6 +10,7 @@ import SystemUsage from './SystemUsage.vue'
 import NetworkUsage from './NetworkUsage.vue'
 import MeterRing from '@/shared/components/MeterRing.vue'
 import TrafficPlot from '@/shared/components/TrafficPlot.vue'
+import PortReadings from '@/features/topology/components/PortReadings.vue'
 const props = defineProps<{ machine: Machine; id?: string }>()
 const b = useBoard()
 const selection = ref('')
@@ -63,6 +64,10 @@ function add() {
     </div>
     <p v-if="id && id !== 'cores' && !resource">资源已不在当前清单中</p>
     <ResourceUnit v-if="resource" :r="resource" :details="false" />
+    <section v-if="resource && b.byUnit.has(resource.id)">
+      <h3>{{ b.byUnit.get(resource.id)?.label }}</h3>
+      <PortReadings :unit="resource" :current="resource.id" :paths="b.paths" />
+    </section>
     <NetworkUsage v-if="hw && 'state' in hw && hw.interface" :host="n.id" :port="hw" standalone />
     <section v-if="resource?.group === 'cpu'">
       <h3>内存口径</h3>

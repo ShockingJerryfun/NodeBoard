@@ -18,6 +18,9 @@ export type Port = PCI & {
   numa: number | null
   state: string
   interface?: string
+  portName?: string
+  linkLayer?: string
+  bridge?: { id: string; port: string }
   address?: string | null
   rxTotal?: number
   txTotal?: number
@@ -30,6 +33,8 @@ export type Interconnect = {
   source?: 'LLDP'
   from: string
   to: string
+  fromPort?: number
+  toPort?: number
 }
 export type Device = PCI & {
   key: string

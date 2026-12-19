@@ -183,11 +183,16 @@ def topology(before: dict, after: dict) -> list[dict]:
 
 
 def network_info(interface: str, rates: dict) -> dict:
-    if not interface or interface not in rates:
+    if not interface or "/" in interface or interface in {".", ".."}:
         return {}
-    speed = number(read(SYS / "class/net" / interface / "speed"))
-    rx, tx = rates[interface]
-    return dict(interface=interface, speed=speed or None, rx=rx, tx=tx)
+    root = SYS / "class/net" / interface
+    info = {"interface": interface, "speed": number(read(root / "speed")) or None}
+    label = read(root / "phys_port_name")
+    if re.fullmatch(r"[a-zA-Z0-9_.-]{1,40}", label):
+        info["portName"] = label
+    if interface in rates:
+        info["rx"], info["tx"] = rates[interface]
+    return info
 
 
 def domain_number(text: str) -> int | None:
@@ -410,6 +415,20 @@ def fabric_ports() -> list[dict]:
     return result
 
 
+def rdma_interface(port: Path, candidates: list[str], single_port: bool) -> str:
+    """Keep per-port identity when GID zero is empty or belongs to a VLAN."""
+    entries = port / "gid_attrs/ndevs"
+    first = read(entries / "0")
+    if first and first in candidates:
+        return first
+    if single_port and len(candidates) == 1:
+        return candidates[0]
+    names = {read(entry) for entry in entries.glob("[0-9]*")} - {""}
+    if candidates:
+        names.intersection_update(candidates)
+    return names.pop() if len(names) == 1 else ""
+
+
 def links(rates: dict) -> list[dict]:
     ports = []
     covered = set()
@@ -418,12 +437,13 @@ def links(rates: dict) -> list[dict]:
         candidates = [p.name for p in (device / "device/net").glob("*")]
         covered.update(candidates)
         for port in ports_dir:
-            state = read(port / "state").partition(":")[2].strip()
-            interface = read(port / "gid_attrs/ndevs/0")
-            if not interface and len(candidates) == len(ports_dir) == 1:
-                interface = candidates[0]
+            state = read(port / "state").split(":")[-1].strip().upper()
+            interface = rdma_interface(port, candidates, len(ports_dir) == 1)
             covered.add(interface)
             net = network_info(interface, rates)
+            layer = read(port / "link_layer")
+            if layer in {"Ethernet", "InfiniBand"}:
+                net["linkLayer"] = layer
             link_rate = re.match(r"([0-9.]+)\s*Gb/sec", read(port / "rate"))
             if link_rate and state == "ACTIVE" and re.fullmatch(r"\d+(?:\.\d+)?", link_rate[1]):
                 net["speed"] = round(float(link_rate[1]) * 1000)
@@ -456,7 +476,7 @@ def links(rates: dict) -> list[dict]:
 
 
 def neighbor_hints(ports: list[dict], report: str) -> dict:
-    """Use passive LLDP port MACs only. Never publish raw neighbor records."""
+    """Use only the local LLDP cache. Keep raw chassis and port IDs private."""
 
     def identifier(value: str) -> str | None:
         value = value.strip().lower()
@@ -467,17 +487,32 @@ def neighbor_hints(ports: list[dict], report: str) -> dict:
             return None
         return hashlib.sha256(value.encode("ascii")).hexdigest()
 
-    peers: dict[str, list[str]] = {}
+    peers: dict[str, list[tuple[str, str]]] = {}
+    chassis: dict[str, list[str]] = {}
+    bridges: set[str] = set()
     for line in report.splitlines():
-        if pair := re.fullmatch(r"lldp\.(.+?)\.port\.mac=(.+)", line):
-            peers.setdefault(pair[1], []).append(pair[2])
+        if pair := re.fullmatch(r"lldp\.(.+?)\.port\.(mac|ifname|local|ifalias|ip)=(.+)", line):
+            peers.setdefault(pair[1], []).append((pair[2], pair[3]))
+        elif match := re.fullmatch(r"lldp\.(.+?)\.chassis\.mac=(.+)", line):
+            chassis.setdefault(match[1], []).append(match[2])
+        elif match := re.fullmatch(r"lldp\.(.+?)\.chassis\.Bridge\.enabled=on", line):
+            bridges.add(match[1])
     hints = {}
     for port in ports:
+        port.pop("bridge", None)
         name = port.get("interface")
-        if not name or port["state"] not in {"ACTIVE", "UP"} or name not in peers:
+        if not name or port["state"] not in {"ACTIVE", "UP"} or len(peers.get(name, [])) != 1:
+            continue
+        kind, value = peers[name][0]
+        if name in bridges and len(chassis.get(name, [])) == 1:
+            switch = identifier(chassis[name][0])
+            if switch and value.strip() and (kind != "mac" or identifier(value)):
+                identity = kind + ":" + (value.strip().lower() if kind == "mac" else value.strip())
+                port["bridge"] = dict(id=switch, port=hashlib.sha256(identity.encode()).hexdigest())
+        if kind != "mac":
             continue
         own = identifier(read(SYS / "class/net" / name / "address"))
-        remote = identifier(peers[name][0]) if len(peers[name]) == 1 else None
+        remote = identifier(value)
         if own and remote and own != remote:
             hints[port["kind"] + "-" + port["name"]] = [own, remote]
     return hints

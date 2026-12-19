@@ -329,13 +329,13 @@ test('3D stacks chassis vertically, pans without picking and keeps the view thro
   const revision = { value: 0 }
   await hardware(page, revision)
   await page.goto('/topology')
-  const nodes = page.locator('.scene-node')
+  const nodes = page.locator('.scene-stack')
   const locations = () =>
     nodes.evaluateAll((tags) =>
-      tags.map((tag) => ({
-        x: parseFloat(tag.style.left),
-        y: parseFloat(tag.style.top),
-      })),
+      tags.map((tag) => {
+        const box = tag.getBoundingClientRect()
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+      }),
     )
   await expect(nodes).toHaveCount(2)
   await expect(nodes.first()).toContainText('Node-a')
@@ -534,4 +534,150 @@ test('3D lists PCI functions once and keeps an integrated accelerator out of the
   await expect(info).toContainText('NUMA 4')
   await expect(info).toContainText('PCIe 1.0 ×1')
   await expect(info.locator('.board-pad')).toHaveCount(0)
+})
+
+function multiport(body) {
+  body.links = []
+  body.nodes.forEach(({ id, metrics: m }, i) => {
+    m.board.slots.push({ kind: 'slot', label: 'PCIe SLOT8', state: 'installed', source: 'SMBIOS' })
+    for (const [index, p] of m.ports.entries()) {
+      Object.assign(p, {
+        bus: '0000:41:00.' + index,
+        connector: 1,
+        portName: 'p' + index,
+        state: 'ACTIVE',
+        speed: index ? 100000 : 200000,
+        linkLayer: 'Ethernet',
+        rx: 1024,
+        tx: 4096,
+        address: null,
+      })
+      m.board.functions.push({
+        kind: 'network',
+        vendor: '0x15b3',
+        device: '0x1021',
+        driver: 'mlx5_core',
+        bus: p.bus,
+        connector: 1,
+      })
+      m.resources.find((r) => r.key === 'RDMA-' + p.name).down = false
+    }
+    const physicalPorts = [6, 0, 2, 7].map((index, j) => ({
+      index,
+      state: j === 3 ? 'DOWN' : 'UP',
+      capacityMbps: 400000,
+      ...(j < 2 ? { local: id + j, peer: (i ? 'a' : 'b') + (1 - j), nominalMbps: 200000 } : {}),
+    }))
+    m.ports.push({
+      kind: 'URMA',
+      name: 'test-card',
+      numa: 0,
+      controller: 9,
+      state: 'ACTIVE',
+      physicalPorts,
+    })
+    m.resources.push({ group: 'URMA', key: 'URMA-test-card', label: 'test-card' })
+  })
+}
+
+test('each UB jack and RDMA port has its own trace across views, without changing the booking unit', async ({
+  page,
+}) => {
+  let online = true
+  await hardware(page, { value: 0 }, (body) => {
+    multiport(body)
+    body.links = [
+      { kind: 'Ethernet', source: 'LLDP', from: 'a:RDMA-a/1', to: 'b:RDMA-b/1' },
+      { kind: 'RDMA', from: 'a:RDMA-b/1', to: 'b:RDMA-a/1' },
+      { kind: 'UB', from: 'a:URMA-test-card', to: 'b:URMA-test-card', fromPort: 6, toPort: 0 },
+    ]
+    if (!online) body.nodes[1].online = false
+  })
+  await page.goto('/')
+  const ub = unit(page, 'a:URMA-test-card')
+  await expect(ub.locator('.socket-value small')).toHaveText(['M6', 'M0', 'M2', 'M7'])
+  await expect(ub).toContainText('3/4')
+  await expect(unit(page, 'a:nv0').locator('.gpu-die')).toBeVisible()
+  await expect(unit(page, 'a:disk-root').locator('.disk-reading')).toBeVisible()
+  await expect(unit(page, 'a:RDMA-b/1').locator('.flow-values')).toContainText('4K/s')
+  await ub.locator('.unit-action').click()
+  await button(page, '拓扑').click()
+  await expect(page.locator('.scene-ports [data-jack]')).toHaveCount(12)
+  await expect(page.locator('.scene-path[data-kind=UB]')).toHaveCount(2)
+  await expect(page.locator('.scene-path[data-kind=RDMA]')).toHaveCount(2)
+  await expect(page.locator('.loose-ports button')).toHaveCount(2)
+  await page.locator('[data-jack="a:RDMA-a/1"]').click()
+  const info = page.locator('.scene-info')
+  await expect(info.locator('.port-line')).toHaveCount(2)
+  await expect(info.locator('.port-line.current')).toContainText('200 Gb/s')
+  await expect(info.locator('.port-line.current')).toContainText('Node-b · b/1 · p1')
+  await expect(info.locator('.port-line.current')).toContainText('双端已确认')
+  await info.locator('.port-line.current .link').click()
+  await expect(page.locator('.scene-ports .highlight')).toHaveCount(2)
+  await expect(info).toContainText('双端 LLDP')
+  await button(page, '关闭模型详情').click()
+  await button(page, 'RDMA').click()
+  await expect(page.locator('.scene-path')).toHaveCount(2)
+  await button(page, '逻辑拓扑').click()
+  const map = page.locator('.patch-map')
+  await expect(map.locator('[data-socket]')).toHaveCount(4)
+  await map.locator('[data-socket="a:RDMA-a/1"]').click()
+  await expect(map.locator('.patch-lines .traced')).toHaveCount(1)
+  await expect(map.locator('.traced[data-socket="b:RDMA-b/1"]')).toHaveCount(1)
+  await expect(page.locator('.patch-detail')).toContainText('Node-b · b/1 · p1')
+  await button(page, '全部互联').click()
+  await expect(map.locator('[data-socket]')).toHaveCount(12)
+  await expect(map.locator('[data-scope=local]')).toHaveCount(2)
+  await expect(map.locator('[data-scope=direct]')).toHaveCount(4)
+  await map.locator('[data-socket="a:URMA-test-card/M0"]').click()
+  await expect(map.locator('.traced[data-socket="b:URMA-test-card/M6"]')).toHaveCount(1)
+  await expect(page.locator('.patch-detail')).toContainText('双端 UBSE')
+  await expect(ub.locator('.unit-action')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, '主板 2D').click()
+  await expect(ub.locator('.pcb-jacks small')).toHaveText(['M6', 'M0', 'M2', 'M7'])
+  await expect(ub.locator('.unit-action')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, '逻辑拓扑').click()
+  await map.locator('[data-socket="a:URMA-test-card/M0"]').click()
+  await expect(page.locator('.patch-detail')).toContainText('双端 UBSE')
+  online = false
+  await button(page, '刷新').click()
+  await expect(map.locator('[data-scope=direct]')).toHaveCount(2)
+  await expect(map.locator('.faulty')).toHaveCount(2)
+  await expect(page.locator('.patch-detail')).not.toContainText('双端 UBSE')
+  await button(page, '清空').click()
+})
+
+test('passive switch neighbors, ambiguous port IDs and unpaired carriers stay distinct', async ({
+  page,
+}) => {
+  let mode = 'bridge'
+  await hardware(page, { value: 0 }, (body) => {
+    body.links = []
+    body.nodes.forEach(({ metrics: m }, i) => {
+      const port = m.ports[0]
+      port.address = null
+      port.bridge =
+        mode === 'none' ? undefined : { id: 'switch', port: mode === 'shared' ? 'x' : 'x' + i }
+    })
+  })
+  await page.goto('/topology')
+  await expect(page.locator('.scene-path')).toHaveCount(1)
+  await expect(page.locator('.scene-path')).toContainText('LLDP 桥接邻居')
+  await expect(page.locator('.scene-path')).toHaveAttribute('data-kind', 'RDMA')
+  await page.locator('.scene-path .wire-name').click()
+  await expect(page.locator('.scene-info')).toContainText('独立端口')
+  mode = 'shared'
+  await button(page, '刷新').click()
+  await expect(page.locator('.scene-path')).toHaveCount(0)
+  await expect(page.locator('.scene-info')).toHaveCount(0)
+  await expect(page.locator('.loose-ports button[data-kind=RDMA]')).toHaveCount(2)
+  await page.locator('.loose-ports button').first().click()
+  await expect(page.locator('.scene-info')).toContainText('本端已连接')
+  await expect(page.locator('.scene-info')).not.toContainText('Node-b')
+  mode = 'none'
+  await button(page, '刷新').click()
+  await button(page, '逻辑拓扑').click()
+  await expect(page.locator('.patch-lines [data-scope=local]')).toHaveCount(2)
+  await expect(page.locator('.patch-lines [data-scope=direct]')).toHaveCount(0)
+  await expect(page.locator('.patch-lines [data-scope=segment]')).toHaveCount(0)
 })

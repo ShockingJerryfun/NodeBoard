@@ -2,7 +2,11 @@
 import { computed } from 'vue'
 import { Info, Check } from 'lucide-vue-next'
 import { useBoard } from '@/app/board'
-import { endTime, level, statuses, type ResourceUnitData } from '../resources'
+import { endTime, statuses, type ResourceUnitData } from '../resources'
+import GpuReading from './GpuReading.vue'
+import NetworkReading from './NetworkReading.vue'
+import SmallReading from './SmallReading.vue'
+
 const props = withDefaults(
   defineProps<{ r: ResourceUnitData; compact?: boolean; details?: boolean }>(),
   { details: true },
@@ -25,6 +29,8 @@ const title = computed(() => {
     class="nb-unit"
     :class="{ 'small-unit': compact }"
     :data-id="r.id"
+    :data-group="r.group"
+    :data-variant="r.hardware && 'load' in r.hardware ? 'gpu' : r.hardware ? 'port' : 'small'"
     :data-status="r.status"
     :data-selected="selected"
     :data-selectable="enabled"
@@ -38,44 +44,30 @@ const title = computed(() => {
       :disabled="!enabled"
       @click="b.toggle(r.id)"
     >
-      <span class="nb-unit__header">
-        <span class="nb-unit__title"
-          ><i class="nb-unit__dot" /><span
-            >{{ r.label }}<span v-if="!compact && r.spec" class="spec"> · {{ r.spec }}</span></span
-          ></span
+      <slot>
+        <GpuReading
+          v-if="r.hardware && 'load' in r.hardware"
+          :gpu="r.hardware"
+          :model="r.spec"
+          :label="r.label"
+        />
+        <NetworkReading v-else-if="r.hardware" :port="r.hardware" :unit="r" />
+        <SmallReading v-else :unit="r" :compact="compact" />
+      </slot>
+      <span
+        v-if="r.faultReason || r.reservations.length || (!compact && r.group === 'gpu')"
+        class="nb-unit__footer"
+      >
+        <span v-if="r.faultReason" class="nb-unit__owner"
+          ><i class="nb-unit__dot" />{{ r.faultReason }}</span
         >
-        <span v-if="!compact && r.hardware" class="nb-unit__affinity">NUMA {{ r.numa ?? '?' }}</span>
-      </span>
-      <span v-if="!compact && r.metrics.length" class="nb-unit__metrics">
-        <span
-          v-for="m in r.metrics"
-          :key="m.label"
-          class="nb-metric-row"
-          :title="
-            (m.note || m.label) + ' · ' + (m.percent === null ? '暂无比例' : m.percent.toFixed(1) + '%')
-          "
+        <span v-else-if="!r.reservations.length" class="nb-unit__owner"
+          ><i class="nb-unit__dot" />空闲可预约</span
         >
-          <span>{{ m.label }}</span>
-          <span class="nb-metric-track" :data-unknown="m.percent === null">
-            <span
-              v-if="m.percent !== null"
-              class="nb-metric-fill"
-              :data-level="level(m.percent)"
-              :style="{ width: Math.min(100, m.percent) + '%' }"
-            />
-          </span>
-          <span class="nb-num"
-            ><span v-if="m.label === 'VRAM' && m.percent !== null && m.percent >= 80" class="busy-vram"
-              >高占用</span
-            >{{ m.text ?? (m.percent === null ? '—' : m.percent.toFixed(1) + '%') }}</span
-          >
-        </span>
-      </span>
-      <span v-if="!compact || r.faultReason || r.reservations.length" class="nb-unit__footer">
-        <span v-if="r.faultReason" class="nb-unit__owner">{{ r.faultReason }}</span>
-        <span v-else-if="!r.reservations.length" class="nb-unit__owner">空闲可预约</span>
         <span v-for="user in r.reservations" :key="user.id" class="unit-owner-line">
-          <span class="nb-unit__owner">{{ user.mine ? '我 · ' : '' }}{{ user.name }}</span>
+          <span class="nb-unit__owner"
+            ><i class="nb-unit__dot" />{{ user.mine ? '我 · ' : '' }}{{ user.name }}</span
+          >
           <span class="nb-unit__until">至 {{ endTime(user.end, b.state?.at ?? 0) }}</span>
         </span>
       </span>

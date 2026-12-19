@@ -29,6 +29,10 @@
 
 `metrics.ports[].controller` 标明 UB 控制器编号，`physicalPorts` 中的 `index` 和 `state` 分别表示控制器端口号和本端链路状态。板型目录中的 `panel` 定义外部开口顺序。`nominalMbps` 是 UBSE 接口标称速率，`capacityMbps` 表示速率能力。字段缺失时保持未知。仅当两个在线节点互为唯一的 `local` 和 `peer` 且两端均为 UP 时，才能据此识别 UB 邻接。物理端口和控制器编号不能用作预约键。
 
+`links[]` 的 UB 记录可同时包含 `fromPort`、`toPort`，分别对应两端的物理口 `index`。识别多条线时应同时比较资源键和端口号。缺少这对字段时仅能定位设备。
+
+`metrics.ports[]` 可包含物理口名 `portName`、RDMA 链路层 `linkLayer`、协商速率 `speed`（Mb/s）与收发速率 `rx`、`tx`（B/s）。`bridge.id` 和 `bridge.port` 是本机 LLDP 缓存中桥接设备与邻居端口的匿名匹配标识。桥接设备相同、地址前缀相同或本端链路正常都不足以确认两个节点物理直连。
+
 登录时从标准输入提供 `{"name":"示例用户","staff":"DEMO001"}`。客户端保存浏览器之外的独立登录会话。默认目录为 `~/.local/state/nodeboard`，可用 `NODEBOARD_STATE` 指定专用目录。会话有效期 12 小时，普通用户身份由本人登记。工号不会通过接口返回。
 
 直接调用时先登录并保留服务返回的 Cookie，后续请求携带登录会话。命令行写入使用 `Content-Type: application/json`、`X-NodeBoard-Client: agent` 和唯一的 `Idempotency-Key`。预约申请使用当前登录身份，正文仅包含用途、资源及时间。

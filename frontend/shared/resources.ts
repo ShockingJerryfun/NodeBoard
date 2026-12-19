@@ -1,5 +1,5 @@
 import { active, overlaps, size, time, date, fmtDate } from './format'
-import type { Booking, Host, State, Resource, PCI, Port, Device } from './types/board'
+import type { Booking, Host, State, Resource, PCI, Port, Device, Metrics } from './types/board'
 
 export const statuses = {
   available: '空闲',
@@ -27,6 +27,7 @@ export interface ResourceUnitData {
   faultReason?: string
   numa?: number | null
   hardware?: Port | Device
+  volume?: Metrics['disks'][number]
   metrics: Reading[]
   reservations: Booking[]
 }
@@ -102,7 +103,10 @@ function describe(n: Host, r: Resource, bookings: Booking[]): ResourceUnitData {
     reservations,
     metrics: [],
   }
-  if (gpu) {
+  if (r.group === 'disk') {
+    item.volume = m?.disks.find((d) => r.key === 'disk-' + (d.path.slice(1) || 'root'))
+    item.spec = item.volume?.device ?? ''
+  } else if (gpu) {
     item.label = 'GPU ' + gpu.index
     item.spec = gpu.name.replace(/^NVIDIA /, '').replace(/-PCIE-/i, ' · ')
     item.numa = gpu.numa
@@ -160,6 +164,14 @@ export function visibleMachines(pool: Machine[], query: string, status: Resource
             r.label,
             r.spec,
             r.group,
+            r.group === 'URMA' ? 'UB' : '',
+            r.hardware && 'portName' in r.hardware ? r.hardware.portName : '',
+            r.hardware?.bus &&
+            n.metrics?.board?.functions.some(
+              (f) => f.bus === r.hardware?.bus && f.vendor === '0x15b3' && f.device === '0x1021',
+            )
+              ? 'CX-7 CX7 ConnectX-7'
+              : '',
             r.hardware?.bus,
             r.hardware?.connector != null ? n.metrics?.board?.slots[r.hardware.connector]?.label : '',
             ...r.reservations.map((b) => b.name),
