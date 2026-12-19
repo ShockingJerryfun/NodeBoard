@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { ArrowRight, Badge, Eye, EyeOff, KeyRound, ShieldCheck, UserRound } from 'lucide-vue-next'
 import AppShell from '@/app/AppShell.vue'
+import ProjectLink from '@/shared/components/ProjectLink.vue'
 import { message } from '@/shared/format'
 import { account, session } from './session'
 
@@ -55,6 +56,7 @@ async function submit() {
     <form v-else class="entry-card" @submit.prevent="submit" @input="error = ''">
       <div class="row entry-brand">
         <img src="/static/mark.svg" alt="" width="32" height="32" />NodeBoard
+        <ProjectLink />
         <svg class="entry-boards" viewBox="0 0 140 110" fill="none" aria-hidden="true">
           <g v-for="(z, i) in [48, 25, 2]" :key="z" :transform="'translate(0 ' + z + ')'">
             <path

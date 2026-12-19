@@ -17,6 +17,7 @@ import {
 } from 'lucide-vue-next'
 import { statuses, type ResourceStatus } from '@/shared/resources'
 import { useBoard } from './board'
+import ProjectLink from '@/shared/components/ProjectLink.vue'
 import { account } from '@/features/account/session'
 const emit = defineEmits<{ settings: [] }>()
 const dark = defineModel<boolean>('dark', { required: true })
@@ -46,9 +47,12 @@ function home() {
 <template>
   <header class="nb-bar">
     <div class="left-nav">
-      <button class="brand" aria-label="返回首页" @click="home">
-        <img src="/static/mark.svg" alt="" width="29" height="29" />NodeBoard
-      </button>
+      <div class="brand-group">
+        <button class="brand" aria-label="返回首页" @click="home">
+          <img src="/static/mark.svg" alt="" width="29" height="29" />NodeBoard
+        </button>
+        <ProjectLink />
+      </div>
       <label class="cluster" :class="{ multiple: b.groups.length > 1 }">
         <select v-model="b.cluster" aria-label="选择集群" @change="b.overview">
           <option value="">{{ b.groups.length === 1 ? b.groups[0] : '全部集群' }}</option>

@@ -80,3 +80,40 @@ test('administrator enters a password and edits nodes in the isolated calendar f
   await button(page, '确认保存').click()
   await expect(dialog).toHaveCount(0)
 })
+
+test('the top project link keeps the current page open and sends no referrer', async ({
+  page,
+  context,
+}) => {
+  const target = 'https://github.com/ShockingJerryfun/NodeBoard'
+  const project = page.getByRole('link', { name: /NodeBoard 的 GitHub 项目/ })
+  const requests = []
+  await context.route(target, async (route) => {
+    requests.push(route.request().headers().referer)
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: 'Project' })
+  })
+  await page.goto('/')
+  await expect(page.locator('.entry-brand a')).toHaveAttribute('href', target)
+  await expect(project).toHaveAttribute('target', '_blank')
+  await page.getByLabel('姓名').fill('测试用户')
+  await page.getByLabel('工号').fill('USER04')
+  await button(page, '登录').click()
+  await expect(page.locator('.nb-bar a')).toHaveAttribute('href', target)
+  await button(page, '新建预约').click()
+  await page.getByLabel('用途').fill('保留输入')
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(project).toBeVisible()
+    await project.click({ trial: true })
+    const box = await project.boundingBox()
+    expect(box.y + box.height).toBeLessThan(64)
+  }
+  const popup = page.waitForEvent('popup')
+  await project.click()
+  const tab = await popup
+  await tab.waitForLoadState()
+  expect(tab.url()).toBe(target)
+  expect(requests).toEqual([undefined])
+  await tab.close()
+  await expect(page.getByLabel('用途')).toHaveValue('保留输入')
+})
