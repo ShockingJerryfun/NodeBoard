@@ -17,6 +17,7 @@ RUNTIME = (
     "static/boards.json",
     "static/mark.svg",
     "templates/index.html",
+    "LICENSE",
     "THIRD_PARTY.txt",
     "skills/nodeboard/SKILL.md",
     "skills/nodeboard/agents/openai.yaml",

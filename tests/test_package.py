@@ -50,6 +50,8 @@ def test_reproducible_runtime_only(project: Path) -> None:
         assert "NodeBoard/backend/services/accounts.py" in bundle.namelist()
         assert "NodeBoard/static/dist/assets/app.js" in bundle.namelist()
         assert "NodeBoard/README.md" in bundle.namelist()
+        for name in ("LICENSE", "THIRD_PARTY.txt"):
+            assert bundle.read("NodeBoard/" + name) == (project / name).read_bytes()
         assert all(b"local-only" not in bundle.read(name) for name in bundle.namelist())
     initial = archive.read_bytes()
     assert package(project).read_bytes() == initial

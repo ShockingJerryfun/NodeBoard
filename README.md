@@ -47,4 +47,8 @@ make run
 - **访问范围**　主服务监听回环地址，适合受信任的团队环境。普通用户自行登记身份，未接入企业身份认证。请阅读[部署与数据安全说明](SECURITY.md)。
 - **接口与集成**　网页和 [Agent 客户端](skills/nodeboard/SKILL.md)共用一份 SQLite 日历。[OpenAPI 定义](backend/openapi.json)覆盖采集状态、预约、会话与环境管理。
 
-后端使用 Python、FastAPI 和 SQLite，前端使用 Vue、TypeScript、Vite 和 Three.js。运行时资源随服务提供。第三方组件声明见 [THIRD_PARTY.txt](THIRD_PARTY.txt)。
+后端使用 Python、FastAPI 和 SQLite，前端使用 Vue、TypeScript、Vite 和 Three.js。运行时资源随服务提供。
+
+## 许可证
+
+NodeBoard 采用 [MIT 许可证](LICENSE)。第三方组件声明见 [THIRD_PARTY.txt](THIRD_PARTY.txt)。
