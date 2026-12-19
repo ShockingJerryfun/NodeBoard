@@ -1,0 +1,368 @@
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.info > section,
+.detail-card,
+.profile-form {
+  padding: 16px;
+  border-radius: 20px;
+}
+.info h3 {
+  margin-bottom: 9px;
+}
+.info .line {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.info p {
+  line-height: 1.7;
+  font-size: 13px;
+}
+.info > .row {
+  padding: 0 3px;
+}
+.host-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.host-summary > div:first-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.host-summary b {
+  font-size: 16px;
+}
+.host-summary small {
+  border-radius: 15px;
+  color: #6261ec;
+  background: #7664fe20;
+  padding: 3px 6px;
+  font-size: 10px;
+  font-weight: 550;
+}
+[data-theme='dark'] .host-summary small {
+  color: #beb9ff;
+}
+.host-meters {
+  display: flex;
+  gap: 4px;
+}
+.host-meters > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.meter.open {
+  width: 55px;
+  margin-bottom: -13px;
+}
+.meter.open strong {
+  font-size: 13px;
+}
+.card-title {
+  width: 100%;
+  color: var(--tint, var(--ink));
+  font-weight: 660;
+  font-size: 15px;
+  margin-bottom: 9px;
+  text-align: left;
+}
+.card-title svg:nth-child(2) {
+  margin-left: auto;
+  opacity: 0.6;
+}
+.network-card {
+  --tint: var(--orange);
+}
+.net-name {
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.net-grid {
+  display: grid;
+  grid-template-columns: 1fr 78px minmax(70px, auto);
+  align-items: center;
+  gap: 15px;
+}
+.net-rate {
+  display: grid;
+  gap: 14px;
+}
+.net-rate span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.net-rate b {
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 620;
+}
+.net-rate svg {
+  margin-right: 5px;
+  fill: currentColor;
+  stroke: white;
+}
+.down {
+  color: var(--cyan);
+}
+.up {
+  color: var(--orange);
+}
+.transfer-ring {
+  width: 100%;
+}
+.storage-card {
+  --tint: #23c652;
+}
+.storage-card .row {
+  color: var(--muted);
+  font-size: 13px;
+}
+.storage-card .nb-num {
+  color: var(--ink);
+  font-size: 13px;
+}
+.capacity {
+  height: 23px;
+  background: linear-gradient(#e8e8eb, #dbdbdd);
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+[data-theme='dark'] .capacity {
+  background: var(--track);
+}
+.capacity i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(color-mix(in srgb, var(--tint) 70%, white), var(--tint));
+}
+.cpu-card {
+  --tint: var(--cyan);
+}
+.cpu-card strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.ticks {
+  border-radius: 2px;
+  background: var(--track);
+  height: 12px;
+  display: flex;
+  overflow: hidden;
+  margin: 7px 0 10px;
+  mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 9px);
+}
+.cpu-parts {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  gap: 3px;
+}
+.cpu-parts span,
+.load-values span {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cpu-parts b {
+  display: block;
+  text-align: center;
+  color: var(--ink);
+  font-size: 11px;
+}
+.cpu-parts i,
+.memory-stats i,
+.load-values i {
+  display: inline-block;
+  width: 6px;
+  height: 10px;
+  vertical-align: middle;
+  border-radius: 3px;
+  margin-right: 3px;
+}
+.memory-card {
+  --tint: #cc2bdc;
+}
+.memory-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 14px;
+  margin: 14px auto 8px;
+}
+.donut {
+  width: 107px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 17px;
+  flex: none;
+}
+.donut span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border-radius: 50%;
+  background: var(--card);
+  height: 100%;
+  width: 100%;
+  font-size: 11px;
+  color: var(--muted);
+  box-shadow: 0 1px 8px #0001;
+}
+.donut b {
+  font-size: 14px;
+  color: var(--ink);
+}
+.memory-stats p {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 5px auto;
+}
+.memory-stats p b {
+  color: var(--ink);
+  margin-left: auto;
+}
+.memory-stats i {
+  width: 10px;
+  border-radius: 100%;
+}
+.memory-stats small {
+  min-width: 40px;
+  text-align: right;
+}
+.load-card {
+  --tint: #ffb421;
+}
+.load-chart,
+.plot {
+  background: repeating-linear-gradient(
+    transparent 0 calc(33.333% - 1px),
+    var(--line) calc(33.333% - 1px) 33.333%
+  );
+}
+.load-chart {
+  width: 100%;
+  height: 80px;
+}
+.load-values span {
+  font-size: 12px;
+}
+.load-values b {
+  color: var(--ink);
+}
+.load-values i {
+  width: 14px;
+  height: 3px;
+}
+.numas,
+.readings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.numas button,
+.readings div {
+  display: grid;
+  justify-content: stretch;
+  gap: 3px;
+  text-align: left;
+  padding: 9px 11px;
+  background: var(--inset);
+  border-radius: 12px;
+  font-size: 12px;
+}
+.numas button:hover,
+.detail-row:hover {
+  color: var(--accent);
+}
+.cpu-picker {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.cpu-picker label {
+  flex: 1;
+  min-width: 0;
+}
+.detail-row {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.detail-row small {
+  display: block;
+}
+.traffic {
+  font-size: 12px;
+}
+.rates b {
+  display: inline-flex;
+  align-items: center;
+}
+.chart-title {
+  font-weight: 600;
+}
+.plot {
+  height: 70px;
+  position: relative;
+  margin: 8px 0;
+  cursor: crosshair;
+}
+.plot svg {
+  width: 100%;
+  height: 100%;
+}
+.plot .cursor {
+  position: absolute;
+  height: 100%;
+  top: 0;
+  border-left: 1px dashed var(--soft);
+}
+.plot time {
+  position: absolute;
+  transform: translateX(-50%);
+  top: 0;
+  color: var(--card);
+  background: var(--ink);
+  border-radius: 8px;
+  padding: 1px 6px;
+  font-size: 11px;
+}
+.axis {
+  font-size: 11px;
+}
+@media (max-width: 365px) {
+  .net-grid {
+    gap: 5px;
+    grid-template-columns: 1fr 61px minmax(65px, auto);
+  }
+  .host-summary,
+  .cpu-parts,
+  .memory-stats {
+    flex-wrap: wrap;
+  }
+  .traffic > .row {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,15 @@
+import '../static/css/foundations/tokens.css'
+import '../static/css/foundations/base.css'
+import '../static/css/utilities/tailwind.min.css'
+import '../static/css/components/resources.css'
+import '../static/css/components/details.css'
+import '../static/css/components/shell.css'
+import '../static/css/pages/dashboard.css'
+import '../static/css/pages/topology.css'
+import '../static/css/pages/mainboard.css'
+import '../static/css/pages/scene.css'
+import '../static/css/pages/reservations.css'
+import '../static/css/pages/account.css'
+import { bootstrap } from './app/bootstrap'
+
+bootstrap()

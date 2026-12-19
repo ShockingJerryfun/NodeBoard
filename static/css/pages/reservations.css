@@ -1,0 +1,575 @@
+.nb-dock {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  max-width: 980px;
+  margin: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 13px 17px;
+  border-radius: 22px;
+  box-shadow: var(--nb-shadow-dock);
+  z-index: 35;
+  overflow: auto;
+  max-height: 75dvh;
+}
+.nb-dock__summary,
+.nb-dock__summary strong,
+.nb-dock__chips,
+.nb-chip,
+.durations {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.nb-dock__summary strong {
+  white-space: nowrap;
+}
+.nb-dock__summary .link {
+  white-space: nowrap;
+  padding: 6px;
+}
+.nb-dock__chips {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 3px;
+}
+.nb-chip {
+  white-space: nowrap;
+  font-size: 12px;
+  background: var(--pale);
+  color: var(--accent);
+  border-radius: 16px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+.nb-dock p,
+.hint {
+  font-size: 13px;
+  margin-top: 8px;
+}
+.hint {
+  color: var(--muted);
+}
+.nb-dock__form {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 16px;
+}
+.nb-dock__form label,
+.info label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.nb-dock__form label input,
+.info label input {
+  color: var(--ink);
+  font-size: 13px;
+}
+.timing,
+.confirmation,
+.span-row,
+.span-list,
+.span-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.timing {
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.durations {
+  gap: 3px;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--inset);
+}
+.durations button,
+.start-now {
+  padding: 6px 11px;
+  white-space: nowrap;
+  font-size: 13px;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.durations button:hover,
+.start-now {
+  color: var(--accent);
+}
+.durations [aria-pressed='true'] {
+  background: var(--card);
+  box-shadow: 0 1px 4px #1017251a;
+  color: var(--accent);
+  font-weight: 630;
+}
+.nb-dock__form .timing label,
+.nb-dock__form .confirmation label,
+.nb-dock__form .edit-span label {
+  flex-direction: row;
+  align-items: center;
+  white-space: nowrap;
+  gap: 8px;
+}
+.nb-dock__form input {
+  height: 36px;
+  font-size: 13px;
+}
+.purpose {
+  flex: 1;
+  min-width: 160px;
+}
+.purpose input {
+  flex: 1;
+  min-width: 0;
+}
+.booking-as {
+  margin-inline: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+.confirmation .primary {
+  min-width: 110px;
+  min-height: 36px;
+}
+.span-list {
+  flex: 1;
+  gap: 6px;
+  max-height: 96px;
+  overflow: auto;
+}
+.span-row {
+  font-size: 13px;
+}
+.span-chip {
+  border-radius: 10px;
+  padding-inline: 8px;
+  background: var(--draft-fill);
+  color: var(--draft-ink);
+  font-size: 12px;
+  flex-wrap: nowrap;
+  gap: 4px;
+  max-width: 100%;
+}
+.span-chip button {
+  min-height: 32px;
+  white-space: nowrap;
+}
+.span-chip span {
+  max-width: 110px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.span-chip.invalid {
+  background: var(--nb-status-fault-tint);
+  color: var(--nb-status-fault-text);
+}
+.span-chip.editing {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.edit-span {
+  padding: 8px 10px;
+  background: var(--nb-bg-subtle);
+  border-radius: 12px;
+}
+.schedule,
+.nb-dock {
+  --draft-ink: #6744cb;
+  --draft-fill: #f1ecff;
+  --draft-line: #9a79ee;
+}
+:root[data-theme='dark'] :is(.schedule, .nb-dock) {
+  --draft-ink: #cfbdff;
+  --draft-fill: #372c57;
+}
+.schedule.chosen {
+  margin-top: 12px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.schedule-head .title svg {
+  color: var(--accent);
+}
+.chosen .schedule-head {
+  margin-bottom: 5px;
+}
+.chosen h2 {
+  font-size: 15px;
+}
+.chosen .scroller {
+  max-height: 225px;
+}
+.chosen .foot {
+  padding-top: 7px;
+}
+.collective .row-label {
+  color: var(--draft-ink);
+}
+.collective .track {
+  background-color: var(--draft-fill);
+}
+.schedule-head,
+.bookings > .row {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.schedule-head .title span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.schedule-head select,
+.schedule-head input {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+}
+.stepper button {
+  padding: 6px;
+  border-radius: 20px;
+}
+.scroller {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.timeline {
+  --label: 142px;
+  position: relative;
+  min-width: calc(var(--label) + 52px * var(--hours));
+}
+.chosen .timeline {
+  --label: 175px;
+}
+.time-axis {
+  background: var(--card);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.time-axis span {
+  background: var(--card);
+  position: sticky;
+  left: 0;
+}
+
+.time-axis,
+.time-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.time-axis {
+  height: 29px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.time-axis span,
+.row-label {
+  width: var(--label);
+  padding-right: 10px;
+  flex-shrink: 0;
+}
+.time-axis time {
+  flex: 1 1 0;
+  text-align: left;
+  text-indent: 4px;
+  min-width: 0;
+}
+.row-label {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--card);
+  align-self: stretch;
+  justify-content: flex-start;
+  font-size: 13px;
+  font-weight: 580;
+}
+.row-label > svg:last-child {
+  color: var(--soft);
+  margin-left: auto;
+}
+.row-label.child {
+  color: var(--muted);
+  padding-left: 10px;
+  font-size: 12px;
+}
+.track {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  background-image:
+    repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px var(--step)),
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(var(--step) / 4));
+}
+.elapsed,
+.draft-bar,
+.select-bar,
+.booking-bar,
+.now-line {
+  position: absolute;
+}
+.elapsed {
+  inset: 0 auto 0 0;
+  background: var(--inset);
+  opacity: 0.65;
+}
+.locked .track {
+  cursor: default;
+}
+.booking-bar,
+.draft-bar,
+.select-bar {
+  height: 27px;
+  display: block;
+  border-radius: 6px;
+  border: 1px solid var(--nb-status-occupied-border);
+  background: var(--nb-status-occupied-tint);
+  color: var(--nb-status-occupied-text);
+  padding: 4px 7px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 12px;
+  min-width: 6px;
+  box-sizing: border-box;
+}
+.booking-bar.own {
+  background: var(--pale);
+  color: var(--accent);
+  border-color: var(--nb-status-mine-border);
+}
+.draft-bar,
+.select-bar {
+  background: var(--draft-fill);
+  color: var(--draft-ink);
+  border: 1px dashed var(--draft-line);
+  font-weight: 580;
+}
+.draft-bar {
+  container-type: inline-size;
+  text-align: center;
+  padding-inline: 1px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.period-index {
+  display: none;
+}
+@container (max-width: 79px) {
+  .period-index {
+    display: inline;
+  }
+  .period-time {
+    display: none;
+  }
+}
+.select-bar {
+  pointer-events: none;
+  opacity: 0.88;
+}
+.drag-time {
+  position: absolute;
+  transform: translateX(-50%);
+  left: 50%;
+  top: 5px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  color: white;
+  background: #6744cb;
+  padding-inline: 7px;
+  white-space: nowrap;
+  border-radius: 7px;
+  pointer-events: none;
+  font-size: 12px;
+}
+.now-line {
+  top: 5px;
+  bottom: 0;
+  pointer-events: none;
+  width: 1px;
+  background: var(--red);
+}
+.now-line span {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 1px 4px;
+  background: var(--red);
+  color: white;
+  font-size: 10px;
+  border-radius: 6px;
+}
+.foot {
+  padding-top: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.legends {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.legends span:before {
+  content: '';
+  margin-right: 6px;
+  background: var(--nb-status-mine-dot);
+}
+.schedule .legends span:nth-child(2):before {
+  background: var(--nb-status-occupied-dot);
+}
+.schedule .legends span:last-child:before {
+  background: var(--draft-line);
+}
+.schedule .now-line span {
+  top: 22px;
+}
+.schedule .now-line {
+  z-index: 5;
+}
+
+.booking-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  width: 100%;
+  text-align: left;
+  padding-block: 14px;
+  gap: 18px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.booking-entry small {
+  display: block;
+}
+.booking-entry:hover {
+  color: var(--accent);
+}
+@media (max-width: 950px) {
+  .nb-dock__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 630px) {
+  .nb-dock {
+    bottom: 10px;
+    left: 8px;
+    right: 8px;
+    padding: 11px 13px;
+    border-radius: 18px;
+  }
+  .nb-dock__summary {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .nb-dock__chips {
+    flex: 1 0 100%;
+    order: 3;
+  }
+  .nb-dock__chips:empty {
+    display: none;
+  }
+  .nb-dock__summary strong {
+    margin-right: auto;
+  }
+  .timing,
+  .confirmation {
+    gap: 7px;
+  }
+  .timing .start-now {
+    padding-inline: 0;
+  }
+  .nb-dock__form .timing .until {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .nb-dock__form .until input {
+    width: 197px;
+    padding-inline: 6px;
+    max-width: 100%;
+  }
+  .edit-span {
+    flex-wrap: wrap;
+  }
+  .timing .durations {
+    order: 3;
+    gap: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .timing .durations button {
+    padding: 6px 4px;
+    flex: 1;
+  }
+  .confirmation .primary {
+    min-width: 82px;
+  }
+  .booking-as {
+    display: none;
+  }
+  .span-list {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .span-row .link {
+    margin-left: auto;
+  }
+  .span-chip button:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .span-chip span {
+    max-width: 62px;
+  }
+  .chosen .timeline {
+    --label: 100px;
+  }
+  .schedule-head .title {
+    flex-wrap: wrap;
+  }
+  .schedule-head .actions input[type='date'] {
+    width: 118px;
+  }
+  .schedule-head .actions :is(input, select) {
+    padding: 6px 4px;
+  }
+  .nb-dock {
+    max-height: 72dvh;
+  }
+  .chosen .scroller {
+    max-height: 180px;
+  }
+  .booking-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .schedule-head .actions {
+    gap: 5px;
+  }
+  .timeline {
+    --label: 104px;
+  }
+  .stepper button {
+    padding: 5px;
+  }
+}

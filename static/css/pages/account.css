@@ -1,0 +1,326 @@
+.entry-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.entry-progress {
+  color: var(--muted);
+}
+.entry-card {
+  width: min(100%, 432px);
+  background: var(--card);
+  border-radius: 26px;
+  padding: 32px 36px 25px;
+  box-shadow: 0 9px 36px rgba(34, 46, 70, 0.065);
+  border: 1px solid var(--line);
+}
+.entry-brand {
+  position: relative;
+  justify-content: flex-start;
+  gap: 10px;
+  font-size: 20px;
+  letter-spacing: -0.55px;
+  font-weight: 680;
+  margin: 0 0 33px;
+}
+.entry-boards {
+  width: 102px;
+  color: var(--accent);
+  position: absolute;
+  top: -5px;
+  right: 0;
+}
+.entry-card h1 {
+  font-size: 25px;
+}
+.entry-card > p,
+.environment form > p:not(.warn, .error) {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.entry-card fieldset {
+  margin-top: 24px;
+  display: grid;
+  gap: 17px;
+}
+.entry-card label,
+.environment label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  min-width: 0;
+  font-weight: 540;
+}
+.entry-input {
+  display: flex;
+  align-items: center;
+  color: var(--soft);
+  gap: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--nb-bg-subtle);
+  padding: 0 14px;
+  transition:
+    border-color 0.14s,
+    box-shadow 0.15s;
+}
+.entry-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--pale);
+}
+.entry-input input {
+  color: var(--ink);
+  background: transparent;
+  padding: 0;
+  height: 45px;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 400;
+  border: 0;
+  outline: none;
+}
+.entry-input button {
+  width: 24px;
+  height: 34px;
+}
+.entry-login {
+  min-height: 45px;
+  margin-top: 7px;
+  font-size: 15px;
+}
+.entry-switch {
+  display: flex;
+  margin: 20px auto 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.entry-switch:hover {
+  color: var(--accent);
+}
+.account-form input,
+.account-form button {
+  min-height: 40px;
+}
+.environment {
+  width: min(860px, calc(100% - 28px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--nb-shadow-dock);
+  max-height: 90dvh;
+}
+.environment::backdrop {
+  background: rgba(16, 28, 47, 0.32);
+  backdrop-filter: blur(3px);
+}
+.environment form {
+  padding: 22px 26px;
+}
+.environment h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.environment h2 svg {
+  color: var(--accent);
+}
+.environment-body {
+  max-height: 48dvh;
+  overflow: auto;
+  padding: 3px;
+  margin: 17px -3px 12px;
+}
+.environment-row {
+  display: grid;
+  grid-template-columns: 64px minmax(125px, 1fr) minmax(150px, 1.2fr) 122px auto;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--nb-bg-subtle);
+  align-items: center;
+  border: 1px solid var(--line);
+}
+.environment-order {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+  align-items: center;
+  font-size: 12px;
+}
+.environment-order span:first-child {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.environment-order .connected {
+  color: var(--nb-status-available-text);
+}
+.environment label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.environment input,
+.environment select {
+  color: var(--ink);
+  font-size: 14px;
+  height: 39px;
+  width: 100%;
+  background: var(--card);
+}
+.environment input:read-only {
+  color: var(--muted);
+  background: var(--inset);
+}
+.environment footer {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.environment-actions {
+  display: flex;
+  gap: 5px;
+  align-self: end;
+  margin-bottom: 3px;
+}
+.environment-actions button {
+  width: 30px;
+  min-height: 30px;
+  background: transparent;
+}
+.remove-node:hover {
+  color: var(--red);
+}
+.environment .error,
+.environment .warn {
+  margin-top: 14px;
+}
+.empty h2 {
+  margin-bottom: 14px;
+}
+@media (max-width: 760px) {
+  .tools .settings-tool {
+    width: 31px;
+    padding-inline: 0;
+  }
+  .tools .settings-tool span {
+    display: none;
+  }
+  .tools .settings-tool svg.lucide {
+    display: block;
+  }
+  .environment form {
+    padding: 15px;
+  }
+  .environment-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .environment-row label:nth-of-type(2) {
+    grid-column: 1/-1;
+    grid-row: 3;
+  }
+  .environment-order {
+    flex-direction: row;
+    gap: 10px;
+  }
+  .environment-actions {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 440px) {
+  .entry-card {
+    padding: 26px 23px;
+  }
+  .entry-boards {
+    width: 89px;
+  }
+  .environment input,
+  .environment select {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .environment-row {
+    padding: 10px;
+  }
+  .tools:has(.settings-tool) {
+    flex-wrap: wrap;
+  }
+}
+.environment-access,
+.probe-usage {
+  grid-column: 2/-1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.probe-usage:empty {
+  display: none;
+}
+.environment-access label {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 8px;
+}
+.environment-access input:not([type='checkbox']) {
+  width: 155px;
+  height: 34px;
+}
+.dmi-grant input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+.service-config {
+  display: grid;
+  grid-template-columns: 155px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 12px 14px;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.service-notes {
+  display: grid;
+  gap: 6px;
+  line-height: 1.6;
+}
+.process-usage {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.access-help {
+  display: block;
+  line-height: 1.65;
+}
+.account-form .service-notes {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .environment-access,
+  .probe-usage {
+    grid-column: 1/-1;
+    gap: 10px;
+  }
+  .service-config {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .service-config label {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+}

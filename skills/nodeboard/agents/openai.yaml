@@ -1,0 +1,4 @@
+interface:
+  display_name: "NodeBoard 资源预约"
+  short_description: "查询服务器实时负载和预约占用，按时段申请、续期或释放多节点资源"
+  default_prompt: "用 $nodeboard 查看当前各节点的预约和实时占用，列出未来两小时可预约的 GPU。"

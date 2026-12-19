@@ -1,0 +1,838 @@
+.nb-topo-canvas:has(.mainboard) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 535px), 1fr));
+}
+.mainboard[data-online='false'] .pcb {
+  filter: saturate(0.48);
+}
+.mainboard[data-online='false'] .pcb::after {
+  content: '上次采样';
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 11px;
+  background: #0007;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.map-tools,
+.board-toggle,
+.map-key,
+.map-key span,
+.board-name,
+.board-name b,
+.parts-row,
+.board-pad .pad-state,
+.gpu-title,
+.chip-title,
+.board-pad.part-summary .unit-action,
+.part-summary b,
+.hardware-index summary,
+.drive-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.map-tools,
+.board-name,
+.pcb-head,
+.hardware-index summary {
+  justify-content: space-between;
+}
+.map-tools {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.board-toggle {
+  padding: 3px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--soft) 13%, transparent);
+  gap: 2px;
+}
+.board-toggle button {
+  font-size: 13px;
+  color: var(--muted);
+  border-radius: 11px;
+  padding: 7px 15px;
+  font-weight: 550;
+}
+.board-toggle button[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 5px #14213816;
+}
+.map-key {
+  gap: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.map-key i {
+  width: 7px;
+  height: 14px;
+  border-radius: 2px;
+  background: #159584;
+}
+.map-key span:nth-child(2) i {
+  background: #435963;
+}
+.map-key span:nth-child(3) i {
+  border: 1px dashed var(--muted);
+  background: transparent;
+}
+.nb-topo-canvas.enlarged {
+  width: min(1140px, 100%);
+  justify-self: center;
+}
+.mainboard {
+  gap: 12px;
+}
+.board-name {
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.board-name b {
+  font-size: 14px;
+  color: var(--ink);
+}
+.board-name b svg,
+.part-summary b svg {
+  color: #12ab9e;
+}
+.board-name button {
+  height: 26px;
+  width: 26px;
+  border-radius: 8px;
+}
+.board-name button:hover {
+  background: var(--inset);
+  color: var(--accent);
+}
+.geometry-hint {
+  margin-left: auto;
+  cursor: help;
+  white-space: nowrap;
+}
+.pcb {
+  background: linear-gradient(145deg, #224c4c, #173938 65%, #1b4446);
+  box-shadow:
+    inset 0 0 0 2px #0002,
+    inset 0 0 0 4px #aff7e812;
+  color: #f4fffe;
+  position: relative;
+  isolation: isolate;
+  padding: 9px 2% 11px;
+  border-radius: 14px;
+  font-size: clamp(11px, 1.94cqw, 14px);
+}
+.pcb:not(.physical) {
+  background: linear-gradient(140deg, #35465a, #223144);
+}
+.board-surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pcb-head {
+  display: flex;
+  align-items: center;
+  color: #c2deda;
+  margin: 0 2% 7px;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  font-weight: 550;
+}
+.board-io {
+  display: grid;
+  min-height: 105px;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 2%;
+  align-items: stretch;
+}
+.expansion {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  justify-content: center;
+}
+.pci-track {
+  display: flex;
+  color: #cee0dc;
+  align-items: center;
+  min-height: 22px;
+  gap: 9px;
+  line-height: 1.2;
+}
+.pci-track b,
+.pci-track span {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.pci-track i {
+  min-width: 18px;
+  flex: 1;
+  border: 3px solid #112b2b;
+  border-radius: 3px;
+  height: 12px;
+  box-shadow:
+    inset 0 0 0 1px #020f15,
+    0 1px #96c2b652;
+  background: repeating-linear-gradient(90deg, #a49364 0 1px, #292e22 1px 3px);
+}
+.pci-track[data-state='unknown'] i {
+  background: none;
+  border: 1px dashed #bfd1d3;
+}
+.pci-track[data-state='installed'] i {
+  background: #37d6ba;
+}
+.io-empty {
+  color: #cbdada;
+  text-align: center;
+  font-size: 12px;
+}
+.io-ports {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(min(20%, 78px), 1fr));
+  align-content: center;
+}
+.part-wrap {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.board-pad {
+  --part-color: var(--nb-status-available-dot);
+  position: relative;
+  min-width: 0;
+  border-radius: 9px;
+}
+.board-pad[data-status='occupied'] {
+  --part-color: var(--nb-status-occupied-dot);
+}
+.board-pad[data-status='mine'] {
+  --part-color: var(--nb-status-mine-dot);
+}
+.board-pad[data-status='fault'] {
+  --part-color: var(--nb-status-fault-dot);
+}
+.board-pad[data-status='offline'] {
+  --part-color: #acbaca;
+}
+.board-pad .unit-action {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  height: 100%;
+  padding: 5px;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.board-pad .unit-action:hover:not(:disabled),
+.board-pad .unit-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.pcb .board-pad .unit-action:hover:not(:disabled),
+.pcb .board-pad .unit-action:focus-visible {
+  outline-color: #9bebe5;
+}
+.board-pad[data-selected='true'] {
+  outline: 2px solid var(--nb-select-ring);
+  outline-offset: 1px;
+}
+.pcb .board-pad[data-selected='true'] {
+  outline: 2px solid #97bfff;
+  box-shadow: 0 0 0 4px #73a4ff56;
+}
+.board-pad[data-muted='true'] {
+  opacity: 0.28;
+}
+.board-pad .part-info {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  padding: 3px;
+  border-radius: 50%;
+  color: inherit;
+  opacity: 0.78;
+}
+.board-pad .part-info:hover {
+  opacity: 1;
+  background: #aabac833;
+}
+.board-pad .pad-state {
+  gap: 4px;
+  font-size: clamp(10px, 1.8cqw, 13px);
+  max-width: 100%;
+  line-height: 1.25;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.pad-state i {
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: var(--part-color);
+  flex-shrink: 0;
+}
+.pad-state.taken {
+  font-weight: 650;
+  color: var(--nb-status-occupied-text);
+}
+.pcb .pad-state.taken {
+  color: #ffce80;
+}
+.pcb [data-status='mine'] .pad-state.taken {
+  color: #a2d0ff;
+}
+.pcb .die .pad-state.taken {
+  color: #9c4a05;
+}
+.pcb .die[data-status='mine'] .pad-state.taken {
+  color: #2146af;
+}
+.nic-port,
+.video-card {
+  background: #112d30;
+  color: #f5fffe;
+  box-shadow:
+    inset 0 0 0 1px #8bbaae66,
+    0 2px 3px #0002;
+}
+.nic-port .unit-action {
+  padding: 6px 2px 7px;
+  justify-content: flex-start;
+}
+.nic-port .part-info {
+  right: 0;
+  top: 1px;
+}
+.nic-port .part-info svg {
+  width: 12px;
+}
+.nic-port .port-name {
+  font-size: 11px;
+  color: #bad2d1;
+}
+.jack {
+  width: 25px;
+  height: 19px;
+  border: 2px solid #a6b7bc;
+  box-shadow: 0 2px #0003;
+  position: relative;
+  display: block;
+  background: #06181b;
+  border-radius: 4px;
+  margin-bottom: 3px;
+}
+.jack i {
+  display: block;
+  margin: 2px 3px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #e4c284 0 1px, transparent 1px 3px);
+}
+.jack:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 5px;
+  right: 5px;
+  height: 3px;
+  background: #a6b7bc;
+}
+.nic-port[data-status='fault'] {
+  background: #223939;
+  color: #c2d5d3;
+}
+.port-traffic {
+  display: none;
+}
+.video-card {
+  background: linear-gradient(105deg, #125c53, #153839);
+  border-bottom: 3px solid #c3a467;
+}
+.video-card .unit-action {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  align-content: center;
+  justify-items: start;
+  gap: 4px;
+  padding: 9px 12px;
+}
+.gpu-title {
+  font-size: clamp(12px, 2.15cqw, 16px);
+  font-weight: 650;
+  grid-column: 1 / -1;
+  padding-right: 12px;
+  line-height: 1.16;
+}
+.gpu-position {
+  font-size: 11px;
+  color: #c9e4df;
+  grid-column: 1 / -1;
+}
+.gpu-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gpu-stats b {
+  font-weight: 700;
+}
+.gpu-stats .high {
+  color: #ffcf83;
+}
+.board-pad.with-gauge {
+  overflow: visible;
+}
+.with-gauge::after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--level-color) var(--level), transparent var(--level));
+  pointer-events: none;
+}
+.part-wrap[data-focus='true'] .board-pad {
+  box-shadow: inset 0 0 0 1px #8afcea;
+}
+.chipset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 10px;
+  margin: 16px 0 6px;
+}
+.physical .chipset {
+  grid-template-columns: repeat(var(--sockets), minmax(0, 1fr));
+  gap: 1.2%;
+  margin: clamp(14px, 4cqw, 48px) 0 clamp(18px, 6cqw, 68px);
+}
+.chip-region {
+  min-width: 0;
+  display: grid;
+  gap: 2%;
+  align-items: stretch;
+}
+.physical .chip-region {
+  grid-template-columns: 29.25% 37.5% 29.25%;
+}
+.processor {
+  border-radius: 10px;
+  background: linear-gradient(120deg, #a3b6bd, #f5fbfd 33%, #e3eaed 64%, #c4d1d5);
+  box-shadow:
+    0 0 0 2px #102728,
+    0 2px 3px #06242480,
+    inset 0 0 0 2px #9aaeb1;
+  color: #223d40;
+  display: flex;
+  flex-direction: column;
+  padding: 7px;
+  gap: 5px;
+  min-width: 0;
+}
+.physical .processor {
+  min-height: clamp(156px, 28.8cqw, 318px);
+  justify-content: center;
+}
+.chip-title {
+  font-size: clamp(11px, 2.1cqw, 18px);
+  font-weight: 730;
+  justify-content: center;
+  padding: 3px;
+  flex: 1;
+}
+.chip-title span {
+  background: #253b3e;
+  color: white;
+  border-radius: 4px;
+  font-size: 0.78em;
+  padding: 2px 4px;
+}
+.die {
+  background: #f7fcfcaa;
+  border-radius: 6px;
+  flex: 1 0 auto;
+  box-shadow: inset 0 0 0 1px #869ca952;
+}
+.die .unit-action {
+  padding: 4px 6px;
+  gap: 4px;
+}
+.die-load {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 3px;
+  font-size: clamp(10px, 1.92cqw, 16px);
+  font-weight: 620;
+}
+.die-load b {
+  font-weight: 700;
+}
+.load-groove {
+  background: #cbd9dc;
+  width: 100%;
+  height: 4px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.load-groove i {
+  background: #149d94;
+  height: 100%;
+  display: block;
+}
+.lit .processor {
+  outline: 2px solid #7dfeec;
+  box-shadow: 0 0 16px #41ead486;
+}
+.die.die-affinity {
+  background: #bcfaef;
+  box-shadow: inset 0 0 0 1px #00ada0;
+}
+.die.die-memory .die-load b {
+  color: #027b73;
+}
+.memory-bank {
+  display: grid;
+  grid-template-columns: repeat(var(--sticks), minmax(0, 1fr));
+  gap: 2px;
+  min-width: 0;
+  align-items: stretch;
+}
+.pcb:not(.physical) .memory-bank {
+  grid-template-columns: repeat(auto-fit, minmax(20px, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+}
+.pcb:not(.physical) .memory-bank button {
+  min-height: 78px;
+}
+.memory-bank button {
+  background: #4d626c;
+  box-shadow: inset 0 0 0 1px #192d30;
+  border-radius: 2px;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  color: #e0e7eb;
+  align-self: stretch;
+}
+.memory-bank button::before,
+.memory-bank button::after {
+  content: '';
+  position: absolute;
+  inset: 2px 13% auto 13%;
+  height: 4%;
+  background: #e9e5d9;
+  border-radius: 1px;
+}
+.memory-bank button::after {
+  inset: auto 13% 2px 13%;
+}
+.memory-bank button[data-fit='installed'] {
+  background: linear-gradient(90deg, #1b7365 10%, #2eb59a 15% 81%, #1b7365 81%);
+}
+.memory-bank button span {
+  writing-mode: vertical-rl;
+  font-size: clamp(8px, 1.43cqw, 13px);
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  font-weight: 630;
+  overflow: hidden;
+  max-height: 92%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.physical .memory-bank button[data-fit='installed']::before,
+.physical .memory-bank button[data-fit='installed']::after {
+  background: repeating-linear-gradient(0deg, #0e4642 0 18%, transparent 18% 24%);
+  height: 28%;
+  top: 9%;
+  inset-inline: 21%;
+}
+.physical .memory-bank button[data-fit='installed']::after {
+  top: auto;
+  bottom: 9%;
+}
+.memory-bank button[data-fit='installed'] span {
+  background: #0a5f57;
+  color: white;
+  border-radius: 1px;
+  padding: 2px 0;
+}
+.memory-bank button[data-fit='unknown'] {
+  background: #1c3739;
+  border: 1px dashed #a8b6b6;
+}
+.memory-bank button[aria-pressed='true'],
+.memory-bank button:hover,
+.memory-bank button:focus-visible {
+  outline: 2px solid #fff5ad;
+  z-index: 2;
+}
+.memory-bank button[aria-pressed='true'] span {
+  color: #fff5ad;
+}
+.memory-bank.bank-selected {
+  outline: 2px solid #a5c0ff;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.pcb-caption {
+  font-size: clamp(11px, 1.92cqw, 14px);
+  font-weight: 540;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 19px;
+  margin: 0 4%;
+  color: #ddf1ec;
+  overflow-wrap: anywhere;
+}
+.parts-row,
+.volumes {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.part-summary {
+  flex: 1 1 auto;
+  background: var(--inset);
+  color: var(--ink);
+  font-size: 12px;
+  min-width: min-content;
+}
+.part-summary.associated {
+  box-shadow: inset 0 0 0 1.5px #17a898;
+}
+.board-pad.part-summary .unit-action {
+  flex-direction: row;
+  padding: 9px 11px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.part-summary:has(.part-info) .unit-action {
+  padding-right: 28px;
+}
+.part-summary .part-info {
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.pick-cores {
+  font-size: 12px;
+  padding: 5px;
+  gap: 4px;
+  color: var(--accent);
+}
+.storage-map {
+  display: grid;
+  gap: 7px;
+}
+.drive-row {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(auto-fit, minmax(min(119px, 100%), 1fr));
+}
+.drive-row button {
+  border: 1px solid var(--line);
+  padding: 8px 9px;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 4px 6px;
+  align-items: center;
+  text-align: left;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.drive-row button:hover,
+.drive-row button[aria-pressed='true'] {
+  border-color: #1eac9c;
+  background: color-mix(in srgb, #0fbe99 7%, transparent);
+}
+.drive-row button.mapped {
+  border-color: var(--nb-select-ring);
+}
+.drive-row button.assigned strong {
+  color: var(--nb-status-occupied-text);
+  font-size: 11px;
+  grid-column: 1 / -1;
+}
+.drive-row button span {
+  text-align: right;
+  color: var(--muted);
+  font-size: 11px;
+}
+.drive-row button small {
+  grid-column: 1/-1;
+  font-size: 11px;
+  color: var(--muted);
+}
+.drive-row svg {
+  color: #0eaa86;
+}
+.drive-info {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 2px;
+  overflow-wrap: anywhere;
+}
+.hardware-index {
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.hardware-index summary {
+  padding: 10px 0 0;
+  list-style: none;
+  cursor: pointer;
+}
+.hardware-index summary::-webkit-details-marker {
+  display: none;
+}
+.hardware-index[open] summary svg {
+  transform: rotate(90deg);
+}
+.hardware-index p {
+  margin: 8px 0;
+}
+.hardware-index b {
+  display: block;
+  color: var(--ink);
+  margin: 12px 0 5px;
+}
+.hardware-index div,
+.hardware-index button {
+  padding: 4px 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.hardware-index button:hover {
+  color: var(--accent);
+}
+@container (max-width:480px) {
+  .board-io {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-top: 6px;
+  }
+  .io-ports {
+    grid-template-columns: repeat(auto-fit, minmax(min(23%, 75px), 1fr));
+  }
+  .pci-track {
+    min-height: 17px;
+  }
+  .nic-port .unit-action {
+    gap: 2px;
+  }
+  .port-name {
+    display: none;
+  }
+  .pcb-head {
+    display: none;
+  }
+  .physical .chip-region {
+    grid-template-columns: 23% 50% 23%;
+  }
+  .physical .memory-bank {
+    gap: 1px;
+  }
+  .physical .memory-bank button span {
+    display: none;
+  }
+  .physical .memory-bank button[data-fit='installed']::before,
+  .physical .memory-bank button[data-fit='installed']::after {
+    height: 38%;
+  }
+  .physical .processor {
+    padding: 4px;
+    min-height: 140px;
+  }
+  .die .unit-action {
+    padding: 4px;
+  }
+  .die-load,
+  .chip-title {
+    flex-wrap: wrap;
+  }
+  .chip-title span {
+    display: none;
+  }
+  .board-name {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .board-name span:first-of-type {
+    display: none;
+  }
+  .board-name .geometry-hint {
+    font-size: 11px;
+  }
+  .drive-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width:481px) and (max-width:590px) {
+  .memory-bank {
+    gap: 1px;
+  }
+  .die .unit-action {
+    padding: 4px;
+  }
+  .physical .processor {
+    padding: 5px;
+  }
+  .part-wrap .jack {
+    width: 21px;
+  }
+  .nic-port .part-info {
+    right: -2px;
+  }
+  .chip-title {
+    gap: 2px;
+  }
+  .gpu-stats {
+    gap: 6px;
+  }
+  .video-card .unit-action {
+    padding: 8px;
+  }
+  .drive-row button {
+    padding: 7px 6px;
+  }
+}
+@container (min-width:800px) {
+  .port-traffic {
+    display: inline;
+    overflow-wrap: anywhere;
+    font-size: 10px;
+    text-align: center;
+  }
+}
+@media (max-width: 600px) {
+  .map-key {
+    gap: 9px;
+    font-size: 11px;
+  }
+}

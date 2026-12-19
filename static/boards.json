@@ -1,0 +1,30 @@
+[
+  {
+    "product": "S920X20",
+    "chassisU": 2,
+    "tiles": [
+      {
+        "socket": 1,
+        "label": "CPU 2",
+        "left":  ["DIMM170", "DIMM171", "DIMM130", "DIMM131", "DIMM160", "DIMM161", "DIMM120", "DIMM121"],
+        "right": ["DIMM101", "DIMM100", "DIMM141", "DIMM140", "DIMM111", "DIMM110", "DIMM151", "DIMM150"]
+      },
+      {
+        "socket": 0,
+        "label": "CPU 1",
+        "left":  ["DIMM070", "DIMM071", "DIMM030", "DIMM031", "DIMM060", "DIMM061", "DIMM020", "DIMM021"],
+        "right": ["DIMM001", "DIMM000", "DIMM041", "DIMM040", "DIMM011", "DIMM010", "DIMM051", "DIMM050"]
+      }
+    ]
+  },
+  {
+    "product": "S950X00",
+    "chassisU": 2,
+    "tiles": [],
+    "io": [
+      { "name": "IO1", "slots": [3], "socket": 0, "root": "00.0", "controller": 0, "panel": [1, 0, 5, 4] },
+      { "name": "IO2", "slots": [5], "socket": 0, "root": "08.0" },
+      { "name": "IO3", "slots": [8], "socket": 1, "root": "08.0", "controller": 1, "panel": [1, 0, 5, 4] }
+    ]
+  }
+]

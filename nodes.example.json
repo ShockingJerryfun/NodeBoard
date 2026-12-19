@@ -1,0 +1,6 @@
+{
+  "title": "实验室", "interval": 10,
+  "nodes": [
+    { "id": "1", "name": "Node 1", "address": "本机", "source": "local" }
+  ]
+}

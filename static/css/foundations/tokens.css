@@ -1,0 +1,72 @@
+:root {
+  --nb-bg-canvas: #f4f5f5;
+  --nb-bg-card: #ffffff;
+  --nb-bg-subtle: #f8fafc;
+  --nb-bg-hover: #f1f5f9;
+
+  --nb-border-default: #e5eaf0;
+  --nb-border-strong: #cbd5e1;
+  --nb-border-subtle: #eef2f6;
+
+  --nb-text-primary: #27282b;
+  --nb-text-secondary: #64666b;
+  --nb-text-muted: #87898d;
+
+  --nb-radius-card: 21px;
+  --nb-radius-unit: 12px;
+  --nb-radius-pill: 9999px;
+  --nb-shadow-card: 0 1px 3px #232a3503;
+  --nb-shadow-card-hover: 0 7px 24px #26304b0a;
+  --nb-shadow-dock: 0 12px 32px -4px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.08);
+
+  --nb-status-available-dot: #2cc55e;
+  --nb-status-available-bg: #ffffff;
+  --nb-status-available-tint: #ecfdf5;
+  --nb-status-available-text: #047857;
+  --nb-status-available-border: #d1fae5;
+
+  --nb-status-mine-dot: #2563eb;
+  --nb-status-mine-bg: #f5f9ff;
+  --nb-status-mine-tint: #eff6ff;
+  --nb-status-mine-text: #1d4ed8;
+  --nb-status-mine-border: #bfdbfe;
+
+  --nb-status-occupied-dot: #f59e0b;
+  --nb-status-occupied-bg: #fffcf5;
+  --nb-status-occupied-tint: #fffbeb;
+  --nb-status-occupied-text: #b45309;
+  --nb-status-occupied-border: #fde68a;
+
+  --nb-status-fault-dot: #ef4444;
+  --nb-status-fault-bg: #fef7f7;
+  --nb-status-fault-tint: #fef2f2;
+  --nb-status-fault-text: #b91c1c;
+  --nb-status-fault-border: #fecaca;
+
+  --nb-status-offline-dot: #87898d;
+  --nb-status-offline-bg: #f8fafc;
+  --nb-status-offline-tint: #f1f5f9;
+  --nb-status-offline-text: #64748b;
+  --nb-status-offline-border: #e2e8f0;
+
+  --nb-select-ring: #4f46e5;
+  --nb-select-bg: #eef2ff;
+  --nb-select-glow: 0 0 0 2px #4f46e5, 0 4px 12px rgba(79, 70, 229, 0.14);
+
+  --nb-grad-load-low: linear-gradient(90deg, #38bdf8 0%, #3b82f6 100%);
+  --nb-grad-load-mid: linear-gradient(90deg, #60a5fa 0%, #818cf8 100%);
+  --nb-grad-load-high: linear-gradient(90deg, #fb923c 0%, #ef4444 100%);
+
+  --nb-link-pcie: #87898d;
+  --nb-link-nvlink: #2cc55e;
+  --nb-link-rdma: #3b82f6;
+  --nb-link-ub: #8b5cf6;
+
+  --nb-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  --nb-font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+}
+
+.nb-num {
+  font-family: var(--nb-font-mono);
+  font-variant-numeric: tabular-nums;
+}

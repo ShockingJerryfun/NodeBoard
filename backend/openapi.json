@@ -1,0 +1,2315 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NodeBoard",
+    "version": "1.0.0",
+    "description": "先 POST /login 并保留会话 Cookie。时间使用 Unix 秒，内存和磁盘以字节表示，GPU 显存以 MiB 表示。普通用户自行登记姓名与工号。"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "status",
+        "summary": "查询节点近况及预约",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/State"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/availability": {
+      "get": {
+        "operationId": "availability",
+        "summary": "按时间查询可预约资源与冲突，不检查任务是否实际结束",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Availability"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ]
+      }
+    },
+    "/reservations": {
+      "get": {
+        "operationId": "listReservations",
+        "summary": "查询日程，可按返回的 mine 字段判断归属",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reservations"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "reserve",
+        "summary": "原子申请一组资源",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "client": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Application"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-NodeBoard-Client",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,96}$"
+            }
+          }
+        ]
+      }
+    },
+    "/reservations/{id}/extend": {
+      "post": {
+        "operationId": "extend",
+        "summary": "将预约延长一小时",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "client": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-NodeBoard-Client",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,96}$"
+            }
+          }
+        ]
+      }
+    },
+    "/reservations/{id}/release": {
+      "post": {
+        "operationId": "release",
+        "summary": "释放整笔预约",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "client": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-NodeBoard-Client",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,96}$"
+            }
+          }
+        ]
+      }
+    },
+    "/session": {
+      "get": {
+        "operationId": "session",
+        "summary": "查看当前登录状态",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "登录并设置会话 Cookie",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-NodeBoard-Client",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,96}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "退出登录",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-NodeBoard-Client",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,96}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile": {
+      "post": {
+        "operationId": "profile",
+        "summary": "更新姓名和工号",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-NodeBoard-Client",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,96}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Profile"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/password": {
+      "post": {
+        "operationId": "password",
+        "summary": "管理员修改自己的密码",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-NodeBoard-Client",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,96}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Password"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/nodes": {
+      "get": {
+        "operationId": "environment",
+        "summary": "管理员读取环境配置",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Environment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "configure",
+        "summary": "管理员保存配置并采集，保留已有节点 ID，新节点省略 ID",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Environment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-NodeBoard-Client",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,96}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settings"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reservations/batch": {
+      "post": {
+        "operationId": "reserveBatch",
+        "summary": "一次申请多个时段，任一冲突时整单退回",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "client": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Batch"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-NodeBoard-Client",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,96}$"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "client": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "nb_session",
+        "description": "登录会话，12 小时有效。客户端同时保留 nb_owner 用于在原设备上继续管理自己的预约。"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 128
+          },
+          "start": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "end": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10080,
+            "description": "从服务端提交时刻开始占用的分钟数。与 start、end 互斥。"
+          }
+        },
+        "required": [
+          "purpose",
+          "keys"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "end"
+            ],
+            "not": {
+              "required": [
+                "durationMinutes"
+              ]
+            }
+          },
+          {
+            "required": [
+              "durationMinutes"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "start"
+                  ]
+                },
+                {
+                  "required": [
+                    "end"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "description": "指定 end 时省略 start 即从现在开始。支持用 durationMinutes 直接指定时长。"
+      },
+      "Reservation": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 128
+          },
+          "start": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "end": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "released": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "keys",
+          "start",
+          "end",
+          "id",
+          "mine",
+          "released"
+        ]
+      },
+      "Reservations": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reservation"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "bookings"
+        ]
+      },
+      "State": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reservation"
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            }
+          },
+          "links": {
+            "type": "array",
+            "description": "配置中已确认的连线及当前两端 LLDP 记录唯一互相匹配的以太网端点。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "NVLink",
+                    "RDMA",
+                    "UB",
+                    "Ethernet"
+                  ]
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "LLDP"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "from",
+                "to"
+              ]
+            }
+          },
+          "service": {
+            "type": "object",
+            "properties": {
+              "cpu": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "进程当前绑定的逻辑 CPU 编号，未确认时为 null。"
+              },
+              "rssMiB": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "进程常驻内存，单位 MiB。"
+              },
+              "cpuPercent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "进程 CPU 时间增量占一个逻辑 CPU 的百分比，尚无数据时为 null。"
+              },
+              "autoCpu": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "默认绑定的 CPU 编号。"
+              }
+            },
+            "required": [
+              "cpu",
+              "rssMiB",
+              "cpuPercent",
+              "autoCpu"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "at",
+          "bookings",
+          "title",
+          "interval",
+          "nodes"
+        ]
+      },
+      "Node": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Metrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cluster": {
+            "type": "string"
+          },
+          "loadHistory": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "retrying": {
+            "type": "boolean",
+            "description": "最近一次采集失败，等待自动重试。"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "online",
+          "history",
+          "metrics"
+        ]
+      },
+      "Metrics": {
+        "type": "object",
+        "properties": {
+          "stamp": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "cpu": {
+            "type": "number"
+          },
+          "cores": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "model": {
+            "type": "string"
+          },
+          "system": {
+            "type": "string"
+          },
+          "kernel": {
+            "type": "string"
+          },
+          "uptime": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "used": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "disks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "used": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "free": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "device": {
+                  "type": "string"
+                },
+                "filesystem": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "total",
+                "used",
+                "free"
+              ]
+            }
+          },
+          "rx": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tx": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "socket": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "cpus": {
+                  "type": "string"
+                },
+                "cpu": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "memory": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "NUMA 内存占比，含缓存"
+                }
+              },
+              "required": [
+                "id",
+                "socket",
+                "cpus"
+              ]
+            }
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "numa": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "bridges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "width": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gtps": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "bus": {
+                  "type": "string"
+                },
+                "interface": {
+                  "type": "string"
+                },
+                "speed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "映射网口协商速率，Mb/s"
+                },
+                "rx": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "映射网口接收速率，B/s"
+                },
+                "tx": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "映射网口发送速率，B/s"
+                },
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rxTotal": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "txTotal": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "connector": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "本次采样内 board.slots 的下标，按 BDF 或最近的唯一上游插槽匹配"
+                },
+                "memoryNodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "最近有内存的 NUMA 域，距离并列时保留所有结果。缺少依据时为空。"
+                },
+                "proximityDomain": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "由固件上报的邻近域，可能与操作系统 NUMA 编号不同"
+                },
+                "controller": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "sysfs 上游 UB 控制器编号"
+                },
+                "physicalPorts": {
+                  "type": "array",
+                  "description": "UB 控制器端口，外部面板顺序由板型目录指定，非预约资源。",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "index",
+                      "state"
+                    ],
+                    "properties": {
+                      "index": {
+                        "type": "integer"
+                      },
+                      "state": {
+                        "enum": [
+                          "UP",
+                          "DOWN",
+                          "UNKNOWN"
+                        ]
+                      },
+                      "nominalMbps": {
+                        "type": "integer",
+                        "description": "UBSE 接口标称速率，Mb/s"
+                      },
+                      "capacityMbps": {
+                        "type": "integer",
+                        "description": "控制器报告的端口速率能力，Mb/s"
+                      },
+                      "local": {
+                        "type": "string",
+                        "description": "端口匹配标识"
+                      },
+                      "peer": {
+                        "type": "string",
+                        "description": "对端匹配标识，需双端互证"
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "kind",
+                "state",
+                "numa"
+              ]
+            }
+          },
+          "gpus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GPU"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "down": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "group"
+              ]
+            }
+          },
+          "cpuTimes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "load": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "memFree": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "swapTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "swapFree": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "diskRead": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "挂载设备合计速率，B/s"
+          },
+          "diskWrite": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "挂载设备合计速率，B/s"
+          },
+          "board": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Hardware"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "probe": {
+            "$ref": "#/components/schemas/ProcessUsage"
+          }
+        },
+        "required": [
+          "stamp",
+          "cpu",
+          "cores",
+          "model",
+          "system",
+          "kernel",
+          "uptime",
+          "total",
+          "used",
+          "disks",
+          "rx",
+          "tx",
+          "nodes",
+          "ports",
+          "gpus",
+          "alerts",
+          "resources"
+        ]
+      },
+      "GPU": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bus": {
+            "type": "string"
+          },
+          "index": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "numa": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "load": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "used": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "temp": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "power": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "bridges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "width": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "gtps": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "connector": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "本次采样内 board.slots 的下标，按 BDF 或最近的唯一上游插槽匹配"
+          },
+          "memoryNodes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "最近有内存的 NUMA 域，距离并列时保留所有结果。缺少依据时为空。"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "bus",
+          "index",
+          "numa",
+          "load",
+          "used",
+          "total",
+          "temp",
+          "power"
+        ]
+      },
+      "Availability": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reservation"
+            }
+          },
+          "start": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "end": {
+            "description": "Unix timestamp in seconds",
+            "type": "integer",
+            "format": "int64"
+          },
+          "offline": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "down": {
+                  "type": "boolean"
+                },
+                "offline": {
+                  "type": "boolean"
+                },
+                "bookable": {
+                  "type": "boolean"
+                },
+                "conflicts": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                },
+                "telemetry": {
+                  "$ref": "#/components/schemas/GPU"
+                },
+                "freeCpus": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "group",
+                "down",
+                "offline",
+                "bookable",
+                "conflicts"
+              ]
+            }
+          }
+        },
+        "required": [
+          "at",
+          "bookings",
+          "start",
+          "end",
+          "offline",
+          "resources"
+        ]
+      },
+      "Hardware": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "product": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "processors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "chassisU": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "firmwareAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "最近一次有效 SMBIOS 读取时间，Unix 秒"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "slot",
+                    "onboard"
+                  ]
+                },
+                "bus": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "enum": [
+                    "empty",
+                    "unknown",
+                    "installed"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "dimms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "bank": {
+                  "type": "string"
+                },
+                "socket": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "channel": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "index": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64",
+                  "description": "0 表示确认空槽，null 表示未知"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "speed": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bus": {
+                  "type": "string"
+                },
+                "bridges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "driver": {
+                  "type": "string"
+                },
+                "device": {
+                  "type": "string"
+                },
+                "vendor": {
+                  "type": "string"
+                },
+                "numa": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "gtps": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "connector": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "本次采样内 board.slots 的下标，按 BDF 或最近的唯一上游插槽匹配"
+                },
+                "memoryNodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "最近有内存的 NUMA 域，距离并列时保留所有结果。缺少依据时为空。"
+                }
+              }
+            }
+          },
+          "drives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "phy": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "控制器通道号"
+                },
+                "bay": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "机箱上报的盘位"
+                },
+                "numa": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "bus": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mounts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "memory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "free": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "distances": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "product",
+          "model",
+          "dimms",
+          "slots",
+          "functions",
+          "memory",
+          "drives"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "admin": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "admin"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "Login": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "staff": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]{2,32}$",
+                "writeOnly": true
+              }
+            },
+            "required": [
+              "name",
+              "staff"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "const": "Administrator"
+              },
+              "password": {
+                "type": "string",
+                "maxLength": 128,
+                "writeOnly": true,
+                "format": "password"
+              }
+            },
+            "required": [
+              "name",
+              "password"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "staff": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9._-]{2,32})?$",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "Password": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "string",
+            "maxLength": 128,
+            "writeOnly": true,
+            "format": "password"
+          },
+          "new": {
+            "type": "string",
+            "maxLength": 128,
+            "writeOnly": true,
+            "format": "password",
+            "minLength": 8
+          }
+        },
+        "required": [
+          "current",
+          "new"
+        ],
+        "additionalProperties": false
+      },
+      "Environment": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "address": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "local",
+                    "ssh",
+                    "feed"
+                  ],
+                  "default": "ssh"
+                },
+                "sshUser": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "仅远端 SSH 使用。留空沿用服务账号的 SSH 配置。"
+                },
+                "dmiSudo": {
+                  "type": "boolean",
+                  "description": "仅本机与远端 SSH 可选。使用已授予的非交互式权限读取固件槽位。"
+                }
+              },
+              "required": [
+                "name",
+                "address"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "serviceCpu": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "主服务逻辑 CPU 编号。null 自动选择，更新时省略则保持原设置。"
+          }
+        },
+        "required": [
+          "revision",
+          "nodes"
+        ],
+        "additionalProperties": false
+      },
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "address": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "local",
+                    "ssh",
+                    "feed"
+                  ],
+                  "default": "ssh"
+                },
+                "sshUser": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "仅远端 SSH 使用。留空沿用服务账号的 SSH 配置。"
+                },
+                "dmiSudo": {
+                  "type": "boolean",
+                  "description": "仅本机与远端 SSH 可选。使用已授予的非交互式权限读取固件槽位。"
+                }
+              },
+              "required": [
+                "name",
+                "address"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 96
+          },
+          "serviceCpu": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "主服务逻辑 CPU 编号。null 自动选择，更新时省略则保持原设置。"
+          }
+        },
+        "required": [
+          "revision",
+          "nodes"
+        ],
+        "additionalProperties": false
+      },
+      "Batch": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "slots": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "properties": {
+                "keys": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 128
+                },
+                "start": {
+                  "description": "Unix timestamp in seconds",
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "end": {
+                  "description": "Unix timestamp in seconds",
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "required": [
+                "keys",
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "purpose",
+          "slots"
+        ],
+        "additionalProperties": false
+      },
+      "BatchReceipt": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "与提交时段的顺序相同。"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "ProcessUsage": {
+        "type": "object",
+        "properties": {
+          "cpu": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "进程当前绑定的逻辑 CPU 编号，未确认时为 null。"
+          },
+          "rssMiB": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "进程常驻内存，单位 MiB。"
+          },
+          "cpuPercent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "进程 CPU 时间增量占一个逻辑 CPU 的百分比，尚无数据时为 null。"
+          }
+        },
+        "required": [
+          "cpu",
+          "rssMiB",
+          "cpuPercent"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "security": [
+    {
+      "client": []
+    }
+  ]
+}

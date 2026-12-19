@@ -1,0 +1,33 @@
+# Site configuration, accounts and collector state
+/nodes.json
+/nodes.*.local.json
+/state/
+/*.command
+/.nodes-*
+*.sqlite*
+*.db
+*.log
+*.pid
+.env
+.env.*
+*.key
+*.pem
+*.p12
+/admin.password
+*.secret
+
+# Installs, caches and generated assets
+/.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+/node_modules/
+/static/dist/
+/static/css/utilities/tailwind.min.css
+/wheels/
+/dist/
+/test-results/
+/playwright-report/
+/.playwright-cli/
+.DS_Store
